@@ -422,6 +422,26 @@ def test_a_first_start_can_pick_aimlapi_and_the_session_uses_it(tmp_path, isolat
     drv.quit()
 
 
+def test_a_first_start_can_pick_opencode_go_and_the_session_uses_it(tmp_path, isolated_home, monkeypatch):
+    monkeypatch.delenv("OPENCODE_API_KEY", raising=False)
+    work = tmp_path / "work"
+    work.mkdir()
+    drv = Session(session.create(work, interactive=True), work)
+    drv.asked("Set up Freehand")
+    drv.send("\x1b[B\x1b[B\x1b[B\r")                              # another service
+    drv.asked("Which service?")
+    drv.send("opencode go\r")
+    drv.asked("OpenCode Go API key")
+    drv.send("opencode-go-key-never-shown\r")
+    drv.back()
+    assert providers.api_key("OPENCODE_API_KEY") == "opencode-go-key-never-shown"
+    cfg = drv.app.agent.cfg
+    assert cfg["provider"] == "openai-chat" and cfg["api_base"] == "https://opencode.ai/inference/go/openai/v1"
+    assert cfg["model"] == session.SERVICES["opencode-go"]["model"] and session.credentials_problem(cfg) is None
+    assert "This session now uses" in drv.out and "opencode-go-key-never-shown" not in drv.out
+    drv.quit()
+
+
 def test_a_first_start_can_pick_amazon_bedrock_and_name_its_region(tmp_path, isolated_home, monkeypatch):
     for name in ("AWS_BEARER_TOKEN_BEDROCK", "AWS_REGION", "AWS_DEFAULT_REGION"):
         monkeypatch.delenv(name, raising=False)

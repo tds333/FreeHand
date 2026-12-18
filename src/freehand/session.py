@@ -62,6 +62,8 @@ SERVICES: dict[str, dict[str, Any]] = {
                    "api_base": "https://openrouter.ai/api/v1", "model": "anthropic/claude-opus-5.5"},
     "aimlapi": {"label": "AI/ML API", "provider": providers.CHAT, "api_key_env": "AIMLAPI_API_KEY",
                 "api_base": "https://api.aimlapi.com/v1", "model": "anthropic/claude-opus-5.5"},
+    "opencode-go": {"label": "OpenCode Go", "provider": providers.CHAT, "api_key_env": "OPENCODE_API_KEY",
+                    "api_base": "https://opencode.ai/inference/go/openai/v1", "model": "deepseek-v4.1-flash"},
     "gemini": {"label": "Google Gemini", "provider": providers.CHAT, "api_key_env": "GEMINI_API_KEY",
                "api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
                "model": "gemini-4-neon"},

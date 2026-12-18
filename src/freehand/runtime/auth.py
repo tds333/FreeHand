@@ -441,12 +441,14 @@ def logout(store: Store) -> bool:
 
 def list_models(token: str, api_base: str = RESOURCE, timeout: float = 5) -> list[dict[str, Any]]:
     """Models this credential may use, in the server's order. Plan sign-in returns {"models": [...]} with slug,
-    display_name and visibility (show only "list"); an API key returns the standard {"data": [{"id": ...}]}."""
+    display_name and visibility (show only "list"); an API key returns the standard {"data": [{"id": ...}]}, with
+    embedding and decision models omitted because a chat session cannot use them."""
     data = get_json(f"{api_base.rstrip('/')}/models", token, timeout=timeout)
     if isinstance(data.get("models"), list):
         return [{"slug": m.get("slug"), "name": m.get("display_name") or m.get("slug")}
                 for m in data["models"] if m.get("visibility", "list") == "list" and m.get("slug")]
-    return [{"slug": m.get("id"), "name": m.get("id")} for m in data.get("data") or [] if m.get("id")]
+    return [{"slug": m.get("id"), "name": m.get("id")} for m in data.get("data") or []
+            if m.get("id") and m.get("type") not in ("embedding", "decision")]
 
 
 # ---- Google Cloud (Vertex AI) -------------------------------------------------------------------------------------- #
