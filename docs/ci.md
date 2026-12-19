@@ -1,7 +1,7 @@
 # CI: fast feedback, complete checks
 
 The normal entry point is [CI](../.github/workflows/ci.yml). It runs for every PR and every push to `main`.
-The release workflows reuse it **on the release commit**, not on an unrelated green revision of `main`.
+The release workflow reuses it **on the release commit**, not on an unrelated green revision of `main`.
 
 ```text
 change scope ──┐
@@ -15,7 +15,7 @@ quick checks ──┴─► core + browser + runtime/install/dependencies ─�
 | Quick checks | Python/JS/workflow syntax, CI contracts, documentation assets, wheel and sdist builds; runs once |
 | Core | Non-browser tests (backend + Node contracts): Linux/macOS × Python 3.11/3.14, 3 parallel shards per runner |
 | Browser | Chrome-required journeys and UI interactions: Linux/macOS × three shards, on Python 3.11 |
-| Runtime / install / dependencies | Python 3.11 imports, installer smoke test, desktop dependency audit/contracts |
+| Runtime / install / dependencies | Python 3.11 imports, installer smoke test, PyInstaller CLI bundle smoke build |
 | CI result | Always runs; verifies that every applicable job succeeded and writes a readable summary |
 
 Core and browser are disjoint test sets. The default `pytest -q` still runs their union. CI does not retry failed
@@ -30,8 +30,8 @@ into documentation is still a source change. We do **not** skip the workflow wit
 final check, including docs-only PRs.
 
 Superseded PR runs and ordinary `main` runs are cancelled. Release callers have separate concurrency groups and are
-not cancelled by ordinary CI runs. Desktop packaging relies on the shared source checks instead of running the full
-suite again on all three packaging runners; native dependency and built-binary smoke checks remain in place.
+not cancelled by ordinary CI runs. The `cli-bundle` job builds the PyInstaller CLI and runs the built binary with
+`--version` in an isolated home.
 
 ## Required-check migration
 
@@ -73,12 +73,11 @@ from a red badge alone:
 - A test assertion needs investigation; a passing rerun is evidence of instability, not proof of a fix.
 - Browser startup or communication errors need the failure diagnostics and runner timings. Do not solve them by
   disabling assertions or endlessly increasing waits.
-- A failed npm audit is a dependency issue. Do not omit build dependencies or run `npm audit fix --force` blindly.
-  Accept an advisory in `.github/scripts/npm_audit.py` only after confirming that the installed code is unaffected
-  (see `docs/releasing.md`).
+- A failed `cli-bundle` job is a packaging problem: check `packaging/bundle-cli.sh`, the PyInstaller logs, and that
+  the built binary runs `--version` with an isolated `FREEHAND_HOME`.
 - A green shared CI followed by a red publishing job is a **release** failure. PyPI `invalid-publisher` requires the
-  maintainer to configure the matching trusted publisher/environment in PyPI. Linux deb packaging requires valid
-  package homepage and maintainer metadata. Neither is fixed by rerunning the test suite.
+  maintainer to configure the matching trusted publisher/environment in PyPI. It is not fixed by rerunning the test
+  suite.
 
 Compare actual job and queue timings after rollout before promising a wall-clock target. The workflow reduces
 repeated work and splits browser tests; runner availability and the slowest shard still determine elapsed time.

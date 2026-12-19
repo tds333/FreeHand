@@ -58,8 +58,7 @@ modifications](CHANGELOG.md)
 ## Installation
 
 Plateformes prises en charge : **macOS et Linux**. La CLI et l'interface web fonctionnent aussi sous Linux dans WSL2.
-**Windows natif : bientôt disponible.** Les versions de bureau ciblent macOS (Apple Silicon et Intel) et Linux (x64) ;
-consultez [desktop/README.md](desktop/README.md) pour les détails de compilation.
+**Windows natif : bientôt disponible.**
 
 Sur macOS ou Linux :
 
@@ -95,37 +94,8 @@ freehand web              # the same sessions in a browser window
 Toutes les commandes, touches, commandes slash et paramètres sont décrits dans [docs/usage.md](docs/usage.md) et
 [docs/config.md](docs/config.md).
 
-### Application de bureau (bêta)
-
-<p align="center">
-  <img src="docs/assets/desktop-demo.webp" width="900" alt="L'application de bureau Freehand s'ouvre sur son logo animé. Dans le projet textkit, la requête est « Add a word_count function to textkit.py, with tests. » GPT-6-astra lit le code, ajoute la fonction et sept tests, les exécute et indique que les 12 tests réussissent.">
-  <br>
-  <sub>GPT-6-astra dans l'application de bureau, dès le lancement. Les 22 secondes de travail du modèle sont lues en accéléré (2×).</sub>
-</p>
-
-L'application de bureau est facultative : les fichiers, les modifications, Git et un terminal sont affichés à côté de
-la conversation, et elle partage ses sessions et ses paramètres avec le terminal.
-
-Des installeurs d'aperçu non signés (macOS Apple Silicon `.dmg`/`.zip` et Linux `.AppImage`, `.deb` et `.rpm`) sont
-disponibles sur [GitHub Releases](https://github.com/microsoft/FreeHand/releases). Les versions macOS signées et
-notariées n'étant pas encore publiées, glissez **Freehand.app** dans **Applications** puis supprimez une fois
-l'attribut de quarantaine avant le premier lancement :
-
-```bash
-xattr -cr /Applications/Freehand.app
-```
-
-Vous pouvez aussi la compiler à partir des sources (Node 22.12 ou version ultérieure, et `freehand`
-installé comme indiqué dans [Installation](#installation)) :
-
-```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
-```
-
-Connectez-vous depuis l'application ou avec `freehand login`. Pour en savoir plus, consultez
-[desktop/README.md](desktop/README.md), [docs/web-ui.md](docs/web-ui.md) et [docs/workbench.md](docs/workbench.md).
+Pour compiler un binaire autonome `freehand` avec PyInstaller, exécutez `sh packaging/bundle-cli.sh` ; il écrit
+`dist/freehand/freehand`.
 
 ## L'idée
 
@@ -160,7 +130,7 @@ Avant le début de la tâche, le modèle voit environ 0.35K jetons et un seul o
 propre compteur : taille du contexte, jetons (avec la part mise en cache), coût et temps écoulé.
 
 La partie destinée au modèle reste volontairement aussi réduite. La partie destinée aux humains est complète :
-l'application de bureau (bêta), une interface dans le navigateur (`freehand web`) et une interface en terminal, avec
+une interface dans le navigateur (`freehand web`) et une interface en terminal, avec
 affichage Markdown en continu, interruption, sessions et reprise, annulation par tour, changement de modèle, affichage
 du coût et du contexte, et export HTML.
 
@@ -231,7 +201,7 @@ qui tracez la limite autour de Freehand, et à l'intérieur, chaque décision re
 - Le contenu du dépôt est une entrée non fiable. `AGENTS.md` et les compétences du projet ne sont chargés que dans les
   dossiers que vous avez approuvés.
 - Aucune télémétrie. Freehand ne communique qu'avec le service de modèle et les serveurs MCP que vous configurez (dans
-  les interfaces web et de bureau, les liens web publics présents dans les réponses chargent aussi les favicons des
+  l'interface web, les liens web publics présents dans les réponses chargent aussi les favicons des
   sites depuis le service de favicons de Google ; voir [docs/security.md](docs/security.md)).
 
 Le modèle de sécurité complet, y compris l'annulation, les fichiers locaux et l'interface dans le navigateur, est décrit

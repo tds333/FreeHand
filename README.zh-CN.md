@@ -54,8 +54,7 @@ Freehand 得分最高、成本最低，平均耗时也最短。
 ## 安装
 
 支持平台：**macOS 和 Linux**。命令行和 Web 界面也可在 WSL2 的 Linux 环境中运行。
-**原生 Windows：coming soon（即将支持）。** 桌面构建面向 macOS（Apple Silicon 和 Intel）及 Linux（x64），
-构建说明见 [desktop/README.md](desktop/README.md)。
+**原生 Windows：coming soon（即将支持）。**
 
 在 macOS 或 Linux 上安装：
 
@@ -89,34 +88,8 @@ freehand web              # 在浏览器中打开同样的会话
 
 全部命令、快捷键、斜杠命令和设置见 [docs/usage.md](docs/usage.md) 和 [docs/config.md](docs/config.md)（英文）。
 
-### 桌面应用（Beta）
-
-<p align="center">
-  <img src="docs/assets/desktop-demo.webp" width="900" alt="Freehand 桌面应用启动时播放 logo 动画，随后在 textkit 项目中输入“Add a word_count function to textkit.py, with tests.”，GPT-6-astra 阅读代码，添加函数和七个测试并运行，最后报告 12 个测试全部通过。">
-  <br>
-  <sub>桌面应用中的 GPT-6-astra，从启动开始录制，模型工作的 22 秒以 2 倍速播放。</sub>
-</p>
-
-桌面应用是可选的：文件、改动、Git 和终端都在对话旁边，并且与终端版共用同一套会话和设置，在一边开始的会话可以在另一边继续。
-
-[GitHub Releases](https://github.com/microsoft/FreeHand/releases) 已提供未签名预览版安装包（macOS Apple Silicon
-`.dmg`/`.zip` 及 Linux `.AppImage`、`.deb` 与 `.rpm`）。由于正式的 Apple 签名公证安装包暂未发布，macOS 用户下载后请先将
-**Freehand.app** 拖入 **Applications**，首次打开前在终端执行一次以下命令解除隔离属性：
-
-```bash
-xattr -cr /Applications/Freehand.app
-```
-
-也可以从源码构建（需要 Node 22.12 及以上，以及按[安装](#安装)装好的 `freehand`）：
-
-```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # 构建 desktop/dist/mac-arm64/Freehand.app；用 `npm start` 可以不构建直接运行
-```
-
-在应用里登录，或使用 `freehand login`。更多说明见 [desktop/README.md](desktop/README.md)、
-[docs/web-ui.md](docs/web-ui.md) 和 [docs/workbench.md](docs/workbench.md)（英文）。
+使用 PyInstaller 构建独立 `freehand` 二进制文件时，运行 `sh packaging/bundle-cli.sh`，输出到
+`dist/freehand/freehand`。
 
 ## 理念
 
@@ -147,7 +120,7 @@ https://github.com/user-attachments/assets/ed6a45ba-9923-444d-b872-0a55e5368f16
 任务开始前，模型看到的只有约 0.35K 个 token 和一个工具。每一轮结束后，模型还能看到自己的用量：上下文大小、token 数
 （含缓存命中部分）、费用和已用时间。
 
-面向模型的部分刻意保持这么小；面向人的部分则很完整：桌面应用（Beta）、浏览器界面（`freehand web`）和终端界面，支持流式
+面向模型的部分刻意保持这么小；面向人的部分则很完整：浏览器界面（`freehand web`）和终端界面，支持流式
 Markdown、随时中断、会话与恢复、逐轮撤销、切换模型、费用和上下文显示以及导出 HTML。
 
 ## 结果
@@ -207,7 +180,7 @@ Freehand 是一个以你的权限运行的本地工具。它没有沙箱，也�
 - 命令以你的身份运行，能访问你的文件、网络、凭据和环境变量。
 - 运行不可信代码时，请使用容器或虚拟机：[docs/container.md](docs/container.md)。
 - 仓库内容属于不可信输入。`AGENTS.md` 和项目技能只在你信任过的文件夹中加载。
-- 没有遥测。Freehand 只与你配置的模型服务和 MCP 服务器通信（在 Web 与桌面界面中，回复里的公网链接会向 Google
+- 没有遥测。Freehand 只与你配置的模型服务和 MCP 服务器通信（在 Web 界面中，回复里的公网链接会向 Google
   favicon 服务拉取站点小图标；详见 [docs/security.md](docs/security.md)）。
 
 完整的安全模型（包括撤销、本地文件和浏览器界面）见 [docs/security.md](docs/security.md)。报告漏洞请见 [SECURITY.md](SECURITY.md)。

@@ -1,12 +1,11 @@
 # Workbench
 
-The browser and desktop interfaces pair the conversation with a side workbench for files, changes, Git, web preview
+The browser interface pairs the conversation with a side workbench for files, changes, Git, web preview
 and an integrated terminal. Settings and workspace management are also available through **Cmd/Ctrl-K**. Every panel
 here serves the person using Freehand; none of them add model tools, alter the prompt, or introduce automatic planning
 or approval prompts.
 
-See [web-ui.md](web-ui.md) for general interface behaviour and keyboard interactions, and
-[desktop/README.md](../desktop/README.md) for building and running the desktop app.
+See [web-ui.md](web-ui.md) for general interface behaviour and keyboard interactions.
 
 ## Layout and navigation
 
@@ -38,19 +37,18 @@ See [web-ui.md](web-ui.md) for general interface behaviour and keyboard interact
 | External editors | Open a file (at line) or folder with VS Code, Cursor, Windsurf or Zed CLIs when the chosen editor's CLI is installed. |
 | Files and artifacts | Full project file tree and session data directory, modified filter, recent-modified sort, copy path, download, reveal/open in system app and Save As. |
 | Inline preview | Images, Markdown (source or rendered), UTF-8 text, PDF (up to 30 MB) and CSV/TSV (up to 2 MB, first 1,000 rows × 100 columns). HTML and SVG are shown as source text and never executed. |
-| Web preview | Connects to a local port you started in a terminal, with desktop/mobile widths and an open-in-browser link. Does not start servers automatically. |
+| Web preview | Connects to a local port you started in a terminal, with wide and narrow widths and an open-in-browser link. Does not start servers automatically. |
 | Project migration | Copy or move files from a **No project** workspace into a project folder. The original conversation and context remain unchanged; the target project starts a fresh conversation. |
 | Storage and cleanup | Shows size, file count and owners (including empty chats, forks and Trash) for each workspace; only unreferenced directories can be removed. |
-| Desktop packaging | Self-contained CLI bundling, macOS signing/notarization config, explicit release workflow and `electron-updater`; see [desktop/README.md](../desktop/README.md). |
 | Startup and recovery | Automatically reconnects to the local service while keeping sessions intact; offers retry, CLI selection, data-folder access and backup-before-reset for invalid config files. |
 | Drafts and preferences | Persisted in server-side SQLite rather than port-bound `localStorage` alone, saving draft text, completed attachments and UI preferences together. |
-| Service health | Shows process status, version, disk, Git, draft storage status, copyable diagnostics, draft export and desktop service restart. |
+| Service health | Shows process status, version, disk, Git, draft storage status, copyable diagnostics and draft export. |
 | Connections | Named profiles with protocol, endpoint, key variable, private credential storage, gateways, retry/timeout limits, extra request parameters and environment policy. |
 | Skills | Import, paste, edit, confirm replacement and remove user `SKILL.md` files. Manages user skills only and never runs install scripts. |
 | Usage | Aggregates local session tokens and costs by model and period, with unknown-price indicators and custom budgets. Not a provider billing or subscription-balance API. |
 | Activity | Lists running, failed/stopped and unread conversations with open, stop and mark-read actions. Never retries tasks automatically. |
 | Trash and recovery | Lists deleted sessions, restores them, or permanently deletes them after typing the session ID. Deleting a conversation does not delete workspace files. |
-| Personalization | English and Simplified Chinese interface labels, font size, font family, density and remappable shortcuts synced with the desktop menu. Model output, diagnostics and Git output are not translated. |
+| Personalization | English and Simplified Chinese interface labels, font size, font family, density and remappable shortcuts. Model output, diagnostics and Git output are not translated. |
 
 ## Files and context boundaries
 
@@ -69,7 +67,7 @@ See [web-ui.md](web-ui.md) for general interface behaviour and keyboard interact
 
 ## Undo and rewind safety
 
-Completed turns record both start and end snapshots, in the browser, the desktop app and the terminal. Undo and
+Completed turns record both start and end snapshots, in the browser and the terminal. Undo and
 code rewind take back only the lines those turns changed, newest turn first, as `git revert` would, and leave other
 files untouched:
 
@@ -91,8 +89,7 @@ provide filesystem-level transactions.
 
 - **UI state and drafts:** stored in `~/.freehand/workbench.sqlite3` (mode `0600`). Drafts merge per session key with
   sequence numbers so stale unload requests cannot overwrite newer edits. Attachments persist once read, with a 96 MB
-  total cap for drafts and state. Failed saves warn explicitly and allow exporting drafts from Service health. The
-  desktop app also keeps a `0600` write-ahead copy and replays unacknowledged edits after a service restart.
+  total cap for drafts and state. Failed saves warn explicitly and allow exporting drafts from Service health.
 - **Integrated terminals:** terminals survive panel switches and window closes/reopens, and stop when the background
   service restarts (restarting the service is refused while a model turn is running). The built-in terminal renderer
   (`src/freehand/web/terminal.js`) supports 16/256/true colour, text attributes, cursor movement, scroll regions,

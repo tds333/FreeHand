@@ -178,7 +178,7 @@ context before that, and a session without servers starts as it always did.
 A server is started (or connected to) for each call, with your permissions, like any other command. Tools are all
 this client asks a server for; a server's own requests (sampling, roots, elicitation) are declined. A repository cannot add servers.
 
-## In a browser, and the desktop app
+## In a browser
 
 ```bash
 freehand web              # opens http://127.0.0.1:<port>/ in your browser; Ctrl-C stops it
@@ -190,8 +190,7 @@ other way round. The page is its own interface, not the terminal's redrawn.
 See also the [interface controls guide](web-ui.md) for previews, code wrapping and panel shortcuts:
 
 - **Conversations.** Use `+` beside **Conversations** to start without a project, or choose **No project** from
-  **Work in** on the welcome page. The desktop app starts here when it has no saved selection; `freehand web` still
-  starts in the folder you launched it from. No directory is created until you start a session. Each new session gets
+  **Work in** on the welcome page. `freehand web` starts in the folder you launched it from. No directory is created until you start a session. Each new session gets
   `~/.freehand/workspaces/<session-id>/` as its working directory (`$FREEHAND_HOME/workspaces/` with a custom home).
   Its files persist across restarts. These sessions appear directly in **Conversations**, separate from
   **Projects**. The session menu's **Copy working directory** gives you the path. Forks share that directory, just as
@@ -226,9 +225,8 @@ See also the [interface controls guide](web-ui.md) for previews, code wrapping a
   its share of the tokens. It is for looking; nothing there changes it.
 - **The input.** `/` lists the commands, `@` finds a file, `!command` runs in your own shell and shares the output
   with your next message (`!!command` does not share), images are pasted, dropped or attached; a text file attached
-  or dropped goes with the message as a fenced block. In the desktop app, other files appear as removable cards
-  with their name, type, size and an optional native preview; the model receives the local path. Hold Shift while
-  dropping to insert an editable path instead. Your own commands (below) are listed after `/`. Enter while the
+  or dropped goes with the message as a fenced block. Other files cannot be attached in the browser; put them in the
+  project and mention them with @. Your own commands (below) are listed after `/`. Enter while the
   model works sends the message to its next step, or, with a GPT-6 model at OpenAI, steers the response it is
   writing (below). Cmd/Ctrl-Enter queues a separate follow-up until the turn finishes; Shift-Enter adds a new line,
   and Esc stops the model. A queued message can be taken back ("take back") until the model reads it;
@@ -245,9 +243,8 @@ See also the [interface controls guide](web-ui.md) for previews, code wrapping a
   highlighted one) keeps it among the favorites; favorites and recent choices are kept in this browser, separately
   from model configuration.
 - **Finding things.** ⌘K opens a switcher for sessions (including their contents), projects and existing interface
-  actions; the shortcut button beside Settings opens it too. In the desktop app ⌘F finds
-  words in the conversation, opening folded work where they are (⌘G for the next). ⇧⌘O starts a new session in a
-  browser, which keeps ⌘N for itself.
+  actions; the shortcut button beside Settings opens it too. ⌘F finds words in the conversation's folded work
+  (⌘G for the next). ⇧⌘O starts a new session; the browser keeps ⌘N for itself.
 - **Settings.** General (how the model's thinking shows, the editor files open in, a notification when a reply is
   ready while you are elsewhere), Appearance (light or dark, type, density, language), Shortcuts, Models (sign in
   with ChatGPT or save an API key), Context, MCP servers (add, check, remove), Skills, Usage, Workspaces, Trash,
@@ -272,10 +269,8 @@ The server listens on 127.0.0.1 only and answers only requests that carry the to
 page keeps it in this origin's storage, not a cookie). Anyone who has that address while the server runs can run
 commands as you, so do not share it, and do not put the port behind a proxy.
 
-The desktop app in [`desktop/`](../desktop/README.md) is a window around this page, with the system's folder dialog,
-an application menu, and a mark in the Dock when a turn ends in the background. Its server keeps running when the
-app quits, so turns that are running carry on, and the app shows them when it opens again; the server ends by itself
-after ten minutes with nothing running and no window open.
+`freehand web --background` uses the server already running in the background, or starts one that outlives the
+command. It ends by itself after ten minutes with nothing running and no window open.
 
 ## Headless runs
 
@@ -401,7 +396,7 @@ only that attachment. Keep `image-blobs/` with the transcript when moving a sess
 ### Optional fixed-threshold context compaction
 
 By default, the model decides what to keep by editing its own transcript. To enable automatic rolling summaries,
-open **Settings → Context** in the browser or desktop app: turn on **Summarize automatically**, set where it
+open **Settings → Context** in the browser interface: turn on **Summarize automatically**, set where it
 starts (a token threshold), and choose how much recent context to keep. Save for new conversations, or for the current conversation and
 new defaults. A running turn finishes before the setting changes. Turning it off restores model-managed behavior
 for future requests; existing summaries remain. While it is off, a last-resort fallback still summarizes once

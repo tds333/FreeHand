@@ -24,9 +24,6 @@ uv run --no-project --python 3.11 python -I -c \
   "import sys; sys.path.insert(0, 'src/freehand/runtime'); import agent, providers, auth, shellenv, wsclient, calltrace"
 ```
 
-When changing `desktop/`, run `python3 ../.github/scripts/npm_audit.py`, `npm run test:build-deps`, and
-`npm run test:updates` inside `desktop/`.
-
 ## Layout
 
 - `src/freehand/runtime/`: the agent loop and providers. Standard library only, and it must import on Python 3.11,
@@ -34,7 +31,8 @@ When changing `desktop/`, run `python3 ../.github/scripts/npm_audit.py`, `npm ru
   (`from __future__ import annotations` is what makes the type hints work).
 - `src/freehand/`: the command line and the interactive interface (prompt_toolkit, rich), Python 3.11+.
 - `src/freehand/control.py`, `server.py`, `web/`: the browser interface (`freehand web`). Standard library and plain
-  JavaScript, no build step and no dependency. `desktop/` is an Electron shell around it and holds no agent code.
+  JavaScript, no build step and no dependency.
+- `packaging/`: PyInstaller entry point and script for the standalone `freehand` binary.
 - `src/freehand/mcp.py`: the MCP client behind `freehand mcp`. Servers are reached from bash; they are never turned
   into tools of the model.
 - `src/freehand/prompt.md`: the system prompt.
@@ -48,8 +46,8 @@ When changing `desktop/`, run `python3 ../.github/scripts/npm_audit.py`, `npm ru
 - Do not add a feature that decides something for the model: no plan mode, todo tool, sub-agent tool, automatic
   compaction or approval prompt.
 - A change in behaviour comes with a test. Never call a real model API from a test.
-- The version lives in four places that must match: `__version__` in `src/freehand/__init__.py`, `VERSION` in
-  `src/freehand/runtime/agent.py`, `version` in `desktop/package.json`, and `desktop/package-lock.json`.
+- The version lives in two places that must match: `__version__` in `src/freehand/__init__.py` and `VERSION` in
+  `src/freehand/runtime/agent.py`.
 - Do not edit `CHANGELOG.md` in ordinary pull requests; maintainers update it at release time to avoid merge conflicts.
 - Lines are at most 120 characters. Comments say why, not what.
 - Never write credentials, tokens or the contents of `~/.freehand/auth.json` to a log, transcript or test fixture.

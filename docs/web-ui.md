@@ -1,6 +1,6 @@
-# Browser and desktop interface
+# Browser interface
 
-The browser and desktop share the same interface. These controls are for the person using Freehand; they do not
+These controls are for the person using Freehand; they do not
 add model tools, change messages, or introduce automatic agent workflows.
 
 ## Composer and appearance
@@ -12,7 +12,7 @@ add model tools, change messages, or introduce automatic agent workflows.
   until the current turn finishes. When idle, either sends immediately. **Shift-Enter** inserts a new line.
   The shortcuts appear beside the composer. Queued text and images can be taken back before delivery;
   stopping or a failed turn returns unstarted follow-ups to the input.
-- Attach up to eight PNG, JPEG, GIF or WebP images per message, up to 20 MB each. The browser, desktop and
+- Attach up to eight PNG, JPEG, GIF or WebP images per message, up to 20 MB each. The browser and
   terminal keep images within the 4 MB sending budget byte-for-byte. Larger images are optimized locally without
   changing the file on disk. Hover over the thumbnail to see the before and after sizes.
   Resizing accepts up to 40 megapixels, preserves aspect ratio and limits the longest edge to 4096 pixels.
@@ -97,7 +97,7 @@ add model tools, change messages, or introduce automatic agent workflows.
   running status instead of Working and in Activity. It does not depend on reasoning summaries; the command and
   output are still available by expanding the work. The latest description stays through subsequent model calls,
   until another description or the turn ends; turns without descriptions keep the usual fallback.
-- Web and desktop do not display intermediate reasoning summaries, either live or in historical work. Work uses
+- The browser does not display intermediate reasoning summaries, either live or in historical work. Work uses
   bash descriptions instead. This does not disable model reasoning, change requests, or remove stored session data;
   the terminal's `/thinking` setting remains independent.
 - Inside expanded work, each bash step uses its description as its title when available. Open the step to inspect
@@ -117,17 +117,14 @@ add model tools, change messages, or introduce automatic agent workflows.
   Escape explicitly dismisses it; attachments and IME composition also dismiss it. Switching sessions preserves
   already-generated suggestions: returning restores the cached result without another model request. Results are
   cached per completed turn, including failures and cancellations;
-  see [configuration](config.md#optional-next-question-suggestions-web-and-desktop).
+  see [configuration](config.md#optional-next-question-suggestions-web).
 
-- Images and text files attach their contents. Other desktop files (including spreadsheets and PDFs) appear as
-  removable cards with a filename, type and size; macOS/Windows add a system thumbnail when available. They send
-  a local file reference, not the thumbnail or binary contents. The full path is in the card's tooltip, not the
-  editable message; hold Shift while dropping to insert the path as text instead. Browser-only drops of binary
-  files still require placing the file in the project and mentioning it with **@**.
+- Images and text files attach their contents. Other files cannot be attached in the browser; put them in the
+  project and mention them with **@**, or type their path in the message.
 - Sent local-file references appear as filename/type pills above the message text, including older conversations
   and after a reload. Only standalone absolute file references are collapsed; prose, shell commands and code blocks
   stay as written. Copy and retry retain the original text/paths; editing and rewinding restore attachment controls.
-- A pending content read blocks sending; remove its chip to cancel it. Native thumbnails never block sending.
+- A pending content read blocks sending; remove its chip to cancel it. Stored local file cards remain removable.
   Attachments stay with their original draft when switching conversations and are restored after a reload.
 - The model picker groups **Favorites**, **Recent** and **All models**. The star on a model's row (shown under the
   pointer, and always on a favorite) adds or removes it; Cmd/Ctrl-D does the same for the highlighted model. Recent
@@ -154,7 +151,7 @@ Run the same UI gate as CI from the repository root:
 FREEHAND_UI_ARTIFACTS=/tmp/freehand-ui/failures \
 FREEHAND_UI_SCREENSHOTS=/tmp/freehand-ui/screenshots \
 uv run pytest --require-browser -q \
-  tests/test_browser_harness.py tests/test_web_*.py tests/test_desktop_*.py
+  tests/test_browser_harness.py tests/test_web_*.py
 ```
 
 Chrome/Chromium must be installed; `FREEHAND_CHROME` can name its executable. `--require-browser` fails early if

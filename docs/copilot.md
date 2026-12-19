@@ -41,7 +41,7 @@ code. Authorize the sign-in in your browser; `--no-browser` prints the URL witho
 selects a specific model from `freehand models --provider copilot`.
 Reasoning effort is sent only to models whose Copilot capabilities support it; Auto uses its own routing defaults.
 
-In the terminal, `/login` also offers GitHub Copilot. In the browser or desktop interface, open **Models → Add
+In the terminal, `/login` also offers GitHub Copilot. In the browser interface, open **Models → Add
 connection → GitHub Copilot**. Both ask the same storage question before a device code is shown, and the device code
 stays visible until sign-in finishes. The backend running that
 interface must have the optional SDK installed; installing it into a different Python environment is not enough.

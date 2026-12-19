@@ -48,7 +48,7 @@ replaced by defaults and never written over.
 `model`, `api_base`, `api_key_env`, `auth`, `request_extra` and `service_tier` belong to the `provider` in the same
 file; a session started with another `--provider` does not take them.
 
-### Models settings (web and desktop)
+### Models settings (web)
 
 **Settings → Models** manages named connections, each with its own protocol, endpoint, authentication,
 default model, effort and model-specific overrides. **Add connection** starts with a built-in service,
@@ -104,7 +104,7 @@ Saved model overrides still take precedence and are not rewritten by a sync. Con
 cache and built-in-table precedence, with the bundled snapshot as an additional offline fallback. This does not
 enable context compaction; that remains a separate setting.
 
-The snapshot ships with the Python package and desktop app; builds and normal use do not download it. Maintainers
+The snapshot ships with the Python package; builds and normal use do not download it. Maintainers
 can update it with `uv run python scripts/model-metadata.py`, or generate it offline with
 `uv run python scripts/model-metadata.py --source /path/to/api.json`. The same input produces the same file.
 Custom request headers, capability declarations, pricing editors and named parameter variants are not implemented.
@@ -130,7 +130,7 @@ over the endpoint. No connection discovery or inference is automatically run mer
 ### Responses processing tier
 
 **Settings → Models → Processing tier** sets `service_tier` for an OpenAI Responses connection, independently of
-model and reasoning effort. Web and desktop use the same setting; the conversation's model picker is unchanged.
+model and reasoning effort. The web interface uses the same setting; the conversation's model picker is unchanged.
 **Unspecified (server default)** removes the setting and omits the request field. It is not the same as explicitly
 choosing **Standard (default)**. A per-model tier overrides the connection's tier; **Inherit connection** (an absent
 or `null` model option) restores inheritance. Switching models restores that model's override or the connection default.
@@ -183,7 +183,7 @@ three attempts so the missing server can be fixed. A configured `retry_budget_s`
 300-second default, remains an additional cap on waits; it is not a wall-clock deadline. Existing sessions keep
 their saved configuration; Settings → Endpoint & gateway sets defaults for new conversations.
 
-WebSocket failures can fall back to HTTPS; the interface announces the switch. Browser/desktop and terminal
+WebSocket failures can fall back to HTTPS; the interface announces the switch. The browser and terminal
 show retry counts, waits and diagnostics. Browser reconnections restore the live retry state. Failed streamed
 blocks are removed together before a new attempt; completed tool results stay. Final errors keep the provider's
 details. The **Try again** button resends the last user message after rewinding only the conversation; files stay.
@@ -197,7 +197,7 @@ have a numeric or named effort control. For Chat Completions, `request_extra` re
 
 ### Progress updates
 
-Interactive sessions (terminal, browser and desktop) give brief progress updates by default: one short sentence
+Interactive sessions (terminal and browser) give brief progress updates by default: one short sentence
 before the first tool call, then meaningful updates at findings, changes of direction or blockers, without narrating
 internal deliberation. The extra instructions, messages and reminders use a few more tokens; turn it off in
 **Settings → General → Progress updates**. Headless runs (`freehand -p`) and runs of the bare runtime leave it off
@@ -217,8 +217,8 @@ force the model to continue after a final reply. A long-running tool can delay t
 
 The bash tool's schema always has a required `description` string, whether or not progress updates are on: a
 brief, user-facing title in the person's language. The field asks for clear active voice, no repeated command text,
-flags or paths, brief descriptions for simple commands and enough context for pipes or unfamiliar options. Web and
-desktop show it during execution and in Activity. Older calls without a description still fall back to Working or the
+flags or paths, brief descriptions for simple commands and enough context for pipes or unfamiliar options. The
+browser shows it during execution and in Activity. Older calls without a description still fall back to Working or the
 actual command. Inside expanded work, each step also uses the description as its title; opening that step
 reveals the full original command and output. Described steps start collapsed; failures still open automatically.
 The description never participates in command execution. The latest description stays visible between commands
@@ -228,7 +228,7 @@ No extra inference request is needed, and no reasoning summary is required.
 
 When disabled, neither the extra prompt nor new reminders are added; earlier conversation history is left intact.
 
-### Optional next-question suggestions (web and desktop)
+### Optional next-question suggestions (web)
 
 **Settings → General → Next question** is off by default and has its own cost confirmation and scope selector.
 Choose **This conversation and new ones** or **New conversations**; other existing conversations are unchanged.
@@ -258,7 +258,7 @@ A model may return nothing when no natural follow-up is implied; suggestions are
 
 Context remains model-managed by default: Freehand does not summarize or remove history on a schedule. The one
 exception is a last-resort fallback, described below, for a context that would no longer fit the model's window.
-To opt into rolling automatic summaries, use **Settings → Context** in the browser or desktop app, or add this
+To opt into rolling automatic summaries, use **Settings → Context** in the browser interface, or add this
 object to `~/.freehand/config.json` for new sessions:
 
 ```json
@@ -374,8 +374,8 @@ See [Trust and permissions](usage.md#trust-and-permissions).
 | `theme` | `dark`, `light`, `auto` | asked of the terminal | written by `/theme`; `auto` asks the terminal at every start |
 | `editor_mode` | `emacs`, `vim` | `emacs` | the input's keys; written by `/vim` |
 | `mouse` | `true`, `false` | `true` | `false` leaves selection and scrolling to the terminal; written by `/mouse` |
-| `show_thinking` | `titles`, `full`, `off` | `titles` | terminal only (`/thinking`); ignored by web/desktop |
-| `web_theme` | `dark`, `light`, `system` | `dark` | the colours of `freehand web` and the desktop app |
+| `show_thinking` | `titles`, `full`, `off` | `titles` | terminal only (`/thinking`); ignored by web |
+| `web_theme` | `dark`, `light`, `system` | `dark` | the colours of `freehand web` |
 | `web_projects` | lists `added`, `hidden` | none | folders added to, and taken off, the page's projects |
 | `context_bar` | `line`, `wide`, `block` | `wide` | the shape of the context bar in the footer |
 | `notify` | `bell`, `system`, `off` | `bell` | what happens when a turn longer than 30 seconds ends |
