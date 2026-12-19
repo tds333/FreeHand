@@ -1,22 +1,12 @@
 """Publishing must validate the release ref, not rely on an unrelated green main build."""
 from pathlib import Path
-import json
 import re
 
 import pytest
 
-from freehand import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
-
-
-def test_desktop_package_and_lockfile_versions_match_the_cli():
-    package = json.loads((ROOT / "desktop" / "package.json").read_text())
-    lock = json.loads((ROOT / "desktop" / "package-lock.json").read_text())
-    assert package["version"] == __version__
-    assert lock["version"] == __version__
-    assert lock["packages"][""]["version"] == __version__
 
 
 def job(source, name):
@@ -25,7 +15,7 @@ def job(source, name):
     return match.group(1)
 
 
-@pytest.mark.parametrize("workflow,publisher", [("release.yml", "pypi"), ("desktop-release.yml", "package")])
+@pytest.mark.parametrize("workflow,publisher", [("release.yml", "pypi")])
 def test_publishers_require_the_shared_checks_on_the_release_ref(workflow, publisher):
     source = (WORKFLOWS / workflow).read_text()
     checks = job(source, "checks")
@@ -53,41 +43,7 @@ def test_shared_checks_cover_supported_platforms_browser_runtime_install_and_dep
     assert "--shard=${{ matrix.shard }}/3" in browser
     assert "--python 3.11" in job(source, "runtime-python311")
     assert 'sh install.sh' in job(source, "install-script")
-    dependencies = job(source, "desktop-dependencies")
-    commands = ("npm ci", "python3 ../.github/scripts/npm_audit.py", "npm run test:build-deps", "npm run test:updates")
-    positions = [dependencies.index(command) for command in commands]
-    assert positions == sorted(positions)
-    assert "--omit" not in dependencies
     assert "continue-on-error" not in source
-
-
-def test_lockfile_excludes_the_reported_vulnerable_build_dependencies():
-    lock = json.loads((ROOT / "desktop" / "package-lock.json").read_text())
-    seen = set()
-    for path, package in lock["packages"].items():
-        name = path.rsplit("/", 1)[-1]
-        if name not in ("minimatch", "cross-spawn"):
-            continue
-        seen.add(name)
-        version = tuple(int(part) for part in package["version"].split("."))
-        if name == "cross-spawn":
-            assert version >= (7, 1, 0), (path, version)
-        else:
-            assert version < (7, 0, 0) or version >= (11, 0, 1), (path, version)
-    assert seen == {"minimatch", "cross-spawn"}
-
-
-def test_desktop_build_node_requirement_matches_the_toolchain_and_docs():
-    package = json.loads((ROOT / "desktop" / "package.json").read_text())
-    assert package["engines"]["node"] == ">=22.12.0"
-    for workflow in ("ci.yml", "desktop-release.yml"):
-        source = (WORKFLOWS / workflow).read_text()
-        assert re.search(r"node-version: [\"']22[\"']", source)
-        assert not re.search(r"node-version: [\"']20[\"']", source)
-    for name in ("README.md", "README.zh-CN.md", "desktop/README.md"):
-        source = (ROOT / name).read_text()
-        assert "Node 22.12" in source
-        assert "coming soon" in source and "Linux" in source
 
 
 def test_workflows_declare_least_privilege_permissions_and_pin_third_party_actions():
@@ -101,37 +57,6 @@ def test_workflows_declare_least_privilege_permissions_and_pin_third_party_actio
                 if "./.github/" in stripped:
                     continue
                 assert sha_ref.search(stripped), (path.name, stripped)
-    desktop_release = (WORKFLOWS / "desktop-release.yml").read_text()
-    assert "APPLE_API_KEY_PATH" not in desktop_release
-    assert re.search(r"(?ms)allow_unsigned:.*?default:\s*false\b", desktop_release)
-    assert "if: runner.os == 'macOS' && !inputs.allow_unsigned" in desktop_release
-
-
-def test_signing_secrets_reach_only_the_macos_build_and_publish_drops_checkout_credentials():
-    source = (WORKFLOWS / "desktop-release.yml").read_text()
-    package = job(source, "package")
-    job_env = re.search(r"(?ms)^    env:\n(.*?)^    steps:", package).group(1)
-    assert "secrets." not in job_env                            # not to uv sync, npm ci or the tests
-    build = re.search(r"(?ms)^      - name: Build self-contained CLI and installers\n(.*?)(?=^      - )", package)
-    assert build
-    for name in ("MAC_CSC_LINK", "MAC_CSC_KEY_PASSWORD", "APPLE_API_KEY_ID", "APPLE_API_ISSUER"):
-        assert f"runner.os == 'macOS' && secrets.{name}" in build.group(1)
-    assert package.index("npm ci") < package.index("secrets.MAC_CSC_LINK")
-    publish = job(source, "publish")
-    checkout = publish.split("- uses: actions/checkout", 1)[1].split("- ", 1)[0]
-    assert "persist-credentials: false" in checkout
-    assert "npm ci --ignore-scripts" in publish
-
-
-def test_desktop_main_ipc_handlers_validate_trusted_sender():
-    main = (ROOT / "desktop" / "main.js").read_text()
-    blocks = re.findall(r"(?ms)^ipcMain\.(?:handle|on)\(\"([^\"]+)\",(.*?)(?=^\}\);|(?<=\);\n)|\Z)", main)
-    assert blocks
-    for channel, body in blocks:
-        if channel.startswith("notice-"):
-            assert "event.sender" in body, channel
-        else:
-            assert "trusted(event)" in body or "assertTrusted(event)" in body, channel
 
 
 def test_one_required_result_checks_skips_and_failures_without_skipping_the_workflow():
@@ -155,71 +80,12 @@ def test_one_required_result_checks_skips_and_failures_without_skipping_the_work
         assert "if: always()" in source_job and "actions/upload-artifact@" in source_job
 
 
-def test_packaging_uses_validated_sources_and_smoke_tests_the_native_bundle_instead_of_repeating_pytest():
-    source = (WORKFLOWS / "desktop-release.yml").read_text()
-    package = job(source, "package")
-    assert "needs: checks" in package
-    assert "pytest" not in package and "pyflakes" not in package
-    for command in ("npm_audit.py", "npm run test:build-deps", "npm run bundle:cli", "npx electron-builder"):
-        assert command in package
-    bundle = (ROOT / "desktop" / "scripts" / "bundle-cli.sh").read_text()
-    assert 'FREEHAND_HOME="$(mktemp -d)" desktop/runtime/freehand/freehand --version' in bundle
 
 
-def test_desktop_publishing_joins_all_platforms_and_never_lets_builders_upload():
-    source = (WORKFLOWS / "desktop-release.yml").read_text()
-    package = job(source, "package")
-    assert "--publish never" in package and "--publish always" not in source
-    assert "contents: write" not in package and "GH_TOKEN" not in package
-    assert "npm run test:updates" in package
-    assert "forceCodeSigning=true" in package and "stapler validate" in package
-    assert "freehandUpdateChannel" in package and "freehandMacSigned" in package
-    assert "options: [preview, stable]" in source and "default: preview" in source
-    assert "group: desktop-release" in source and "cancel-in-progress: false" in source
-    publishing = job(source, "publish")
-    assert "needs: [checks, package]" in publishing
-    assert "if: inputs.publish" in publishing
-    assert "always()" not in publishing and "continue-on-error" not in source
-    assert "merge-multiple: true" not in publishing
-    assert publishing.index("release-updates.js merge") < publishing.index("release-updates.js publish")
-    assert "RELEASE_COMMIT: ${{ github.sha }}" in publishing
-
-
-def test_desktop_checks_use_persisted_channel_and_rosetta_architecture():
-    source = (ROOT / "desktop/main.js").read_text()
-    assert 'metadata.freehandUpdateChannel' in source
-    assert 'metadata.freehandMacSigned === true' in source
-    assert 'app.runningUnderARM64Translation ? "arm64" : process.arch' in source
-    assert '"package-type"' in source and 'process.env.APPIMAGE' in source
-    package = json.loads((ROOT / "desktop/package.json").read_text())
-    assert package["freehandUpdateChannel"] == "preview"
-    assert package["freehandMacSigned"] is False
-    assert package["build"]["publish"][0]["channel"] == "latest"
-
-
-def test_linux_desktop_release_builds_and_collects_rpm_alongside_existing_formats():
-    package = json.loads((ROOT / "desktop" / "package.json").read_text())
-    assert package["build"]["linux"]["target"] == ["AppImage", "deb", "rpm"]
-    assert package["homepage"] == "https://github.com/microsoft/FreeHand"
-    assert package["build"]["linux"]["maintainer"] == "Microsoft Corporation"
-    assert package["build"]["publish"] == [{
-        "provider": "github", "owner": "microsoft", "repo": "FreeHand", "releaseType": "draft", "channel": "latest",
-    }]
-
-    source = (WORKFLOWS / "desktop-release.yml").read_text()
-    packaging = job(source, "package")
-    # The native Ubuntu runner is x64; the bundled CLI and Electron must have the same architecture.
-    assert "os: [macos-15, macos-15-intel, ubuntu-24.04]" in packaging
-    linux_deps = re.search(
-        r"(?ms)^      - name: Install Linux packaging tools\n(.*?)(?=^      - )", packaging,
-    )
-    assert linux_deps
-    assert "if: runner.os == 'Linux'" in linux_deps.group(1)
-    assert "sudo apt-get install -y --no-install-recommends rpm xz-utils" in linux_deps.group(1)
-    assert packaging.index("Install Linux packaging tools") < packaging.index("npm run bundle:cli")
-    for suffix in ("AppImage", "deb", "rpm"):
-        assert f"            desktop/dist/*.{suffix}\n" in packaging
-    # Builders retain every configured format; only the joined job can publish.
-    assert "--publish always" not in source
-    assert "release-updates.js publish" in job(source, "publish")
-    assert "npx electron-builder --publish never $extra" in packaging
+def test_desktop_app_and_release_pipeline_are_gone():
+    assert not (ROOT / "desktop" / "package.json").exists()
+    assert not (WORKFLOWS / "desktop-release.yml").exists()
+    assert not (ROOT / ".github" / "scripts" / "npm_audit.py").exists()
+    ci = (WORKFLOWS / "ci.yml").read_text()
+    assert "desktop-dependencies" not in ci and "npm " not in ci
+    assert "desktop-release" not in "".join(p.read_text() for p in WORKFLOWS.glob("*.yml"))

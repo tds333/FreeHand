@@ -43,7 +43,7 @@ jobs:
       - run: uv sync --locked --extra dev --python 3.11
       - run: uv run --no-sync pyflakes src tests .github/scripts
       - name: Check JS syntax
-        run: for file in desktop/*.js src/freehand/web/*.js; do node --check "$file"; done
+        run: for file in src/freehand/web/*.js; do node --check "$file"; done
       - name: Validate workflow syntax and expressions
         working-directory: ${{ runner.temp }}
         run: |
@@ -159,31 +159,10 @@ jobs:
       - run: FREEHAND_INSTALL_SPEC="$PWD" sh install.sh
       - run: ~/.local/bin/freehand --version
 
-  desktop-dependencies:
-    needs: [scope, quality]
-    if: needs.scope.outputs.full == 'true'
-    timeout-minutes: 10
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
-      - run: npm ci
-        working-directory: desktop
-      - run: python3 ../.github/scripts/npm_audit.py
-        working-directory: desktop
-      - run: npm run test:build-deps
-        working-directory: desktop
-      - run: npm run test:updates
-        working-directory: desktop
-
   result:
     name: CI result
     if: always()
-    needs: [scope, quality, core, browser, runtime-python311, install-script, desktop-dependencies]
+    needs: [scope, quality, core, browser, runtime-python311, install-script]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

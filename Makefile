@@ -43,7 +43,7 @@ test-versions: ## Run non-browser tests on all supported Python versions
 ##@ Utility
 .PHONY: clean
 clean: ## Delete temporary build and test files
-	find . \( -path ./.git -o -path ./.venv -o -path ./desktop/node_modules \) -prune -o -type d \( -name __pycache__ -o -name .pytest_cache \) -prune -exec rm -rf {} +
+	find . \( -path ./.git -o -path ./.venv \) -prune -o -type d \( -name __pycache__ -o -name .pytest_cache \) -prune -exec rm -rf {} +
 	rm -rf build dist test-results htmlcov src/*.egg-info
 	rm -f .coverage
 

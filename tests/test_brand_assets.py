@@ -1,11 +1,8 @@
-"""Keep the shipped icon, theme lockups and generated desktop artwork in sync, without image dependencies."""
+"""Keep the shipped icon and theme lockups in sync, without image dependencies."""
 from __future__ import annotations
 
-import hashlib
-import json
 from pathlib import Path
 import re
-import struct
 import xml.etree.ElementTree as ET
 
 from freehand import server
@@ -46,27 +43,6 @@ def test_signature_and_original_spectrum_match_in_both_themes_and_readme():
     assert colors(icon) == PALETTE
     assert icon.find(NS + "path").get("fill") == "#FFFFFF"
     assert all(rect.get("rx") == "115.2" for rect in icon.findall(NS + "rect"))
-
-
-def test_desktop_rasters_are_current_and_have_the_expected_canvas():
-    manifest = json.loads((ROOT / "desktop/build/icons.json").read_text())
-    outputs = {"desktop/build/icon.png", "desktop/build/icon-mac.png"}
-    assert set(manifest["sha256"]) == outputs | {"src/freehand/web/favicon.svg"}
-    assert manifest["size"] == 1024 and manifest["mac_tile"] == 824
-    for name, digest in manifest["sha256"].items():
-        data = (ROOT / name).read_bytes()
-        assert hashlib.sha256(data).hexdigest() == digest, f"Regenerate desktop icons: {name} has changed"
-        if name in outputs:
-            assert data[:8] == b"\x89PNG\r\n\x1a\n"
-            assert data[12:16] == b"IHDR"
-            assert struct.unpack(">IIBB", data[16:26]) == (1024, 1024, 8, 6)
-
-
-def test_desktop_packages_use_the_current_icons():
-    build = json.loads((ROOT / "desktop/package.json").read_text())["build"]
-    assert build["mac"]["icon"] == "build/icon-mac.png"
-    assert build["linux"]["icon"] == "build/icon.png"
-    assert {"build/icon.png", "build/icon-mac.png"} <= set(build["files"])
 
 
 def test_web_serves_the_same_brand_assets_that_ship_on_disk():
