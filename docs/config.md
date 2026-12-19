@@ -69,7 +69,8 @@ two connections may use the same model ID without sharing their settings.
 Selecting another saved connection edits it; it does not activate it. Switching defaults retains every connection's
 settings. The default connection cannot be deleted until another default is selected. Deleting a profile retains
 its saved keys (which may be shared) and existing conversations. Unsaved edits are confirmed before switching
-connections or service presets, and failed saves retain the draft and typed key.
+connections or service presets, and failed saves retain the draft and typed key. In the terminal, `/provider`
+lists the saved connections and switches to the picked one for this conversation and new sessions.
 
 On the new-session page, the composer's model picker lists the other saved connections' models in a group under
 each connection's name; picking one there makes that connection the default, like **Make default** here, and uses

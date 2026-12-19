@@ -67,6 +67,7 @@ COMMAND_GROUPS = [
         "/quit": "leave (Ctrl-D also works)",
     }),
     ("Model", {
+        "/provider": "switch the saved connection: its provider, address and model",
         "/model": "switch the model",
         "/effort": "reasoning effort, among those the model takes",
         "/usage": "this session's tokens and cost (and your ChatGPT plan's page)",
@@ -2406,6 +2407,8 @@ class Interactive:
             self.undo()
         elif cmd == "/help":
             self.help()
+        elif cmd == "/provider":
+            self.choose_provider(arg)
         elif cmd == "/model":
             if not arg:
                 models = self.models()
@@ -2601,6 +2604,85 @@ class Interactive:
     def permissions(self) -> dict[str, Any]:
         """The boundary this session runs in, for a session that takes its place (/new, a new sign-in)."""
         return {k: self.agent.cfg.get(k) for k in PERMISSION_KEYS if k in self.agent.cfg}
+
+    def choose_provider(self, arg: str = "") -> None:
+        """Switch this session and new sessions to another saved connection (its provider, address, key and model)."""
+        from freehand.workbench import WorkbenchError
+        data = connections.overview()
+        items, active = data["items"], data["active"]
+        if not items:
+            self.say("No saved connections yet: /login adds a service, or add one in the web interface's "
+                     "Settings → Models.", "dim")
+            return
+
+        def describe(p: dict[str, Any]) -> str:
+            config = p["config"]
+            provider = config.get("provider") or providers.RESPONSES
+            model = config.get("model") or session.DEFAULT_MODELS.get(provider) or ""
+            base = config.get("api_base") or providers.get(provider).api_base
+            return f"{model} · {base}" + (" · current" if p["id"] == active else "")
+
+        if arg:
+            matches = [p for p in items if p["id"] == arg] or \
+                      [p for p in items if p["name"] == arg] or \
+                      [p for p in items if p["name"].casefold() == arg.casefold()]
+            if not matches:
+                self.say(f"No saved connection named {arg!r}. Saved: "
+                         + ", ".join(repr(p["name"]) for p in items) + ".", "err")
+                return
+            if len(matches) > 1:
+                self.say(f"More than one connection matches {arg!r}; use its ID: "
+                         + ", ".join(f"{p['id']} ({p['name']})" for p in matches), "err")
+                return
+            item = matches[0]
+        else:
+            pick = self.select("Provider", [(p["name"], describe(p)) for p in items],
+                               initial=next((i for i, p in enumerate(items) if p["id"] == active), 0),
+                               subtitle="New sessions use it, and this conversation switches with it")
+            if pick is None:
+                return
+            item = items[pick]
+        cid = item["id"]
+        try:
+            connections.mutate({"operation": "activate", "id": cid})
+        except WorkbenchError as exc:
+            self.say(str(exc), "err")
+            return
+        target = session.new_config(self.cwd, interactive=True)
+        old_provider, new_provider = self.agent.provider.name, target.get("provider") or providers.RESPONSES
+        had_items = bool(self.agent.items)
+        if new_provider != old_provider:
+            try:                                     # e.g. GPT -> Claude: the transcript changes format
+                self.agent.switch_api(str(target.get("model") or ""), new_provider)
+            except ValueError as exc:
+                self.say(f"{exc}: new sessions now use {item['name']}.", "err")
+                return
+            if had_items:
+                self.say(f"Switched to the {providers.FORMAT_NAMES.get(new_provider, new_provider)} API; the "
+                         "transcript was converted and earlier reasoning left out.", "dim")
+        keys = (*session.CONNECTION_SETTINGS, "model_defaults", "connection_id")
+        for key in (*session.CONNECTION_SETTINGS, "model_defaults"):
+            self.agent.cfg.pop(key, None)
+        for key in keys:
+            if key in target:
+                self.agent.cfg[key] = target[key]
+        self.agent.cfg["connection_id"] = cid
+        path = self.dir / "config.json"
+        cfg = json.loads(path.read_text(encoding="utf-8"))
+        for key in (*session.CONNECTION_SETTINGS, "model_defaults"):
+            cfg.pop(key, None)
+        for key in keys:
+            if key in target:
+                cfg[key] = target[key]
+        cfg["connection_id"] = cid
+        session._atomic_write_json(path, cfg)
+        for key in keys:
+            if key in self.overrides:
+                self.overrides[key] = target[key]
+        self.renderer.server = urlparse_host(self.agent.cfg.get("api_base"))
+        self.say(f"Provider: {item['name']} · {self.agent.cfg.get('model')}")
+        if not connections.credential(self.agent.cfg)["ready"]:
+            self.say("No credentials for this connection yet: /login, or set its key variable.", "warn")
 
     # ---- signing in and out ---------------------------------------------------------------------------------------- #
     def login(self) -> bool:
