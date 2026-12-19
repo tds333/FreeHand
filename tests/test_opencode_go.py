@@ -95,6 +95,7 @@ def send_twice(monkeypatch, api_base, session_id=SESSION_ID):
 
 @pytest.mark.parametrize("api_base, expected, unexpected", [
     (BASE, "x-opencode-session", ["x-session-id"]),
+    ("https://opencode.ai/zen/v1", "x-opencode-session", ["x-session-id"]),
     ("https://go.opencode.ai/v1", "x-opencode-session", ["x-session-id"]),
     ("https://opencode.ai.example.com/v1", None, ["x-opencode-session", "x-session-id"]),
     ("https://api.example/v1", None, ["x-opencode-session", "x-session-id"]),

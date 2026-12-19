@@ -29,6 +29,7 @@ KEY_SERVICES = {
     "openrouter": ("OpenRouter", providers.CHAT, "OPENROUTER_API_KEY"),
     "aimlapi": ("AI/ML API", providers.CHAT, "AIMLAPI_API_KEY"),
     "opencode-go": ("OpenCode Go", providers.CHAT, "OPENCODE_API_KEY"),
+    "opencode-zen": ("OpenCode Zen", providers.CHAT, "OPENCODE_API_KEY"),
     "gemini": ("Google Gemini", providers.CHAT, "GEMINI_API_KEY"),
     "deepseek": ("DeepSeek", providers.CHAT, "DEEPSEEK_API_KEY"),
     "kimi": ("Moonshot Kimi", providers.CHAT, "MOONSHOT_API_KEY"),

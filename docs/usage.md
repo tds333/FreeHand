@@ -42,9 +42,12 @@ list back at any time.
 | Anthropic Messages | `--provider anthropic` | `freehand login anthropic` or `ANTHROPIC_API_KEY` |
 | OpenAI-compatible Chat Completions | `--provider openai-chat --api-base <url> --api-key-env <VAR>` | the variable you name, or `freehand login --key-env <VAR>` |
 | OpenCode Go | none after `freehand login opencode-go` | `OPENCODE_API_KEY` |
+| OpenCode Zen | none after `freehand login opencode-zen` | `OPENCODE_API_KEY` |
 
-OpenCode Go uses `https://opencode.ai/inference/go/openai/v1`; `freehand models --sync` refreshes its model metadata.
-Subscription usage limits stay in OpenCode Console.
+OpenCode Go uses `https://opencode.ai/inference/go/openai/v1` and OpenCode Zen uses
+`https://opencode.ai/zen/v1`; `freehand models --sync` refreshes their model metadata.
+Both read the same `OPENCODE_API_KEY` key, and each is kept as its own connection so a session uses whichever
+one you choose. Subscription usage limits stay in OpenCode Console.
 
 Claude subscriptions cannot be used; Claude models need an API key.
 
