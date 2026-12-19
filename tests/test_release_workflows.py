@@ -102,4 +102,6 @@ def test_cli_bundle_job_runs_the_packaging_script_and_joins_the_result_gate():
     assert "cli-bundle" in re.search(r"needs: \[([^]]+)\]", result).group(1)
     script = (ROOT / "packaging" / "bundle-cli.sh").read_text()
     assert "packaging/bundle_entry.py" in script
-    assert "dist/freehand/freehand --version" in script
+    assert 'target="dist/freehand/freehand"' in script
+    assert 'target="dist/onefile/freehand"' in script
+    assert 'FREEHAND_HOME="$(mktemp -d)" "$target" --version' in script
