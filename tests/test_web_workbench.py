@@ -120,10 +120,12 @@ def test_preview_uses_different_cookie_host_and_blocks_service_origin(client, ch
     assert "allow-top-navigation" not in sandbox
 
 
-def test_native_and_page_search_use_the_same_switcher():
-    source = (Path(server.__file__).parent / "web" / "app.js").read_text()
-    native = source[source.index('desktop.onCommand((name, value)'):]
-    assert 'else if (name === "find") commandPalette();' in native
+def test_browser_assets_have_no_desktop_bridge():
+    web = Path(server.__file__).parent / "web"
+    for path in web.glob("*.js"):
+        assert "freehandDesktop" not in path.read_text(), path.name
+    for path in web.glob("*.css"):
+        assert ".desktop.mac" not in path.read_text(), path.name
 
 
 def test_remapped_shortcut_replaces_default_and_handles_document_events(client, chrome_page):

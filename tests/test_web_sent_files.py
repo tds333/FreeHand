@@ -3,21 +3,47 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from browser_ui import click, review_screenshots
-from fakes import say
-import test_web_attachments as attach
+from fakes import FakeResponses, say
+import test_web_e2e_more as e2e
 from test_web_images import attach_images
 
-page = attach.page
-attachments = attach.attachments
-PREFIX, NAME = attach.PREFIX, attach.NAME
+page = e2e.page
+PREFIX = "/Users/example/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/temp/drag/"
+NAME = "考勤统计-1.xls"
+
+
+@pytest.fixture()
+def attachments(tmp_path, isolated_home, page):
+    model = FakeResponses([[say("Read the file reference.")]])
+    httpd, hub = e2e.serve(tmp_path, model.url, page)
+    try:
+        yield page, model
+        assert not page.exceptions
+    finally:
+        e2e.stop(httpd, model)
+
+
+def drop(page, name=NAME):
+    path = PREFIX + name
+    page.eval(f"view.files.push({{name: {json.dumps(name)}, size: 17, path: {json.dumps(path)}}}); drawThumbs()")
 
 
 def sent(page, text="我测试一下", name=NAME):
     page.eval(f"setInput({json.dumps(text)}); grow()")
-    attach.drop(page, name)
+    drop(page, name)
     page.eval("send()")
     page.wait_for("document.body.textContent.includes('Read the file reference.') && !view.state.busy")
+
+
+def last_user_text(request):
+    for item in reversed(request["input"]):
+        if item.get("role") == "user":
+            content = item["content"]
+            return content if isinstance(content, str) else "".join(b.get("text", "") for b in content)
+    raise AssertionError("no user input")
 
 
 def assert_message(page, text="我测试一下", name=NAME):
@@ -35,7 +61,7 @@ def test_sent_file_and_text_are_separate_live_after_reload_and_reopening(attachm
     sent(page)
     assert_message(page)
     original = f"我测试一下\n\n{PREFIX}{NAME}"
-    assert model.requests[0]['input'][0]['content'][0]['text'].endswith(original)
+    assert last_user_text(model.requests[0]).endswith(original)
     assert page.eval("api(`/api/sessions/${view.session}`)"
                      ".then(data => data.history.find(e => e.type === 'user').text)") == original
     page.eval("window.copied = null; copy = (text) => { copied = text; }")
@@ -65,7 +91,7 @@ def test_sent_file_and_text_are_separate_live_after_reload_and_reopening(attachm
     page.eval(f"tryAgain(0, {json.dumps(original)})")
     page.wait_for("document.body.textContent.includes('Retried with file') && !view.state.busy")
     assert_message(page)
-    assert model.requests[-1]['input'][0]['content'][0]['text'].endswith(original)
+    assert last_user_text(model.requests[-1]).endswith(original)
     click(page, '.you .back')
     page.wait_for("Boolean(document.querySelector('.rewind-confirm:not(:disabled)'))")
     click(page, '.rewind-confirm')

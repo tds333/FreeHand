@@ -225,7 +225,7 @@ def test_real_collection_partitions_every_test_once_including_custom_browser_fix
     assert any(node.startswith('tests/test_web_e2e_more.py::') for node in browser)
     assert any(node.startswith('tests/test_desktop_notice_page.py::') for node in browser)
     assert any(node.startswith('tests/test_web_timeline.py::') for node in browser)
-    for module in ('test_web_math_ui', 'test_web_feel', 'test_web_attachments'):
+    for module in ('test_web_math_ui', 'test_web_feel'):
         imported_fixture_tests = {node for node in all_tests if node.startswith(f'tests/{module}.py::')}
         assert imported_fixture_tests and imported_fixture_tests <= browser, module
     shards = [collect('--suite=browser', f'--shard={index}/3') for index in range(1, 4)]

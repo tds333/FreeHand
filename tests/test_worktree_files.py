@@ -206,8 +206,7 @@ def test_git_failure_keeps_local_previews_and_refuses_external_files(project, tm
     assert client.request(endpoint(sid, "file-preview", notes))[0] == 404
 
 
-@pytest.mark.parametrize("desktop", [False, True])
-def test_worktree_markdown_preview_and_context_actions(project, tmp_path, chrome_page, launches, desktop):
+def test_worktree_markdown_preview_and_context_actions(project, tmp_path, chrome_page, launches):
     client, sid = project
     notes = add_worktree(client, tmp_path / "release")
     notes.write_text(
@@ -226,11 +225,6 @@ def test_worktree_markdown_preview_and_context_actions(project, tmp_path, chrome
     c.agent.journal("assistant", text=f"The report is ready for review.\n\n[Release notes](<{notes}>)")
     c.mine()
     page = chrome_page
-    if desktop:
-        page.call("Page.addScriptToEvaluateOnNewDocument", {"source": """
-            window.freehandDesktop = {platform: 'darwin', lastFolder: async () => null,
-                rememberFolder: () => {}, onCommand: () => {}, attention: () => {}};
-        """})
     page.call("Emulation.setDeviceMetricsOverride", {
         "width": 1440, "height": 960, "deviceScaleFactor": 2, "mobile": False,
     })
@@ -241,8 +235,7 @@ def test_worktree_markdown_preview_and_context_actions(project, tmp_path, chrome
     page.wait_for("document.querySelector('.preview-markdown h1')?.textContent === 'Release notes'")
     assert not page.eval("Boolean(document.querySelector('.preview-unavailable'))")
     assert not launches
-    variant = "desktop" if desktop else "web"
-    review_screenshots(page, f"worktree-preview-{variant}")
+    review_screenshots(page, "worktree-preview-web")
 
     x, y = page.eval("""(() => {
         const box = document.querySelector('.file-open').getBoundingClientRect();
@@ -255,7 +248,7 @@ def test_worktree_markdown_preview_and_context_actions(project, tmp_path, chrome
     assert all(label in menu for label in ["Preview in sidebar", "Open with default app", "Show in Finder",
                                            "Download", "Copy path"])
     assert not launches
-    review_screenshots(page, f"worktree-context-menu-{variant}")
+    review_screenshots(page, "worktree-context-menu-web")
     click(page, f".pop button:nth-of-type({menu.index('Show in Finder') + 1})")
     wait_until(lambda: len(launches) == 1, what="explicit reveal request")
     assert launches[-1][0] == ["/usr/bin/open", "-R", str(notes)]

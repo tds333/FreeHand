@@ -22,9 +22,6 @@
         pending[key] = delta;
       } catch { pending[key] = value; }
     } else pending[key] = value;
-    window.freehandDesktop?.saveUIState?.({ [key]: pending[key] }).catch(() => {
-      lastError = "Desktop recovery backup could not be saved. Check disk space."; report();
-    });
     clearTimeout(timer);
     timer = setTimeout(() => flush(), 150);
   };
@@ -57,7 +54,6 @@
           // keepalive has a shared byte quota, not a JavaScript character limit (notably for Chinese drafts).
           keepalive: leaving === true && new Blob([body]).size < 50000 });
         if (!response.ok) throw new Error((await response.json()).error || "Draft storage unavailable");
-        await window.freehandDesktop?.ackUIState?.(changes);
         if (sent === seq) lastError = "";
       } catch (error) {
         // A pagehide save supersedes the older one; its late failure must not resurrect stale drafts or warnings.

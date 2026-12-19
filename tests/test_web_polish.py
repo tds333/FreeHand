@@ -286,25 +286,6 @@ def test_while_the_model_works_its_line_stays_at_the_foot_and_what_it_says_comes
     assert page.eval("log.querySelector('.turn > summary').textContent").startswith("Worked")
 
 
-def test_the_window_edges_are_not_drag_regions_under_an_open_dialog_or_menu(page):
-    # macOS works the drag regions out from the page under a dialog, and they win over it: Settings' close button,
-    # over the header in a window 800 points tall, moved the window instead of closing Settings
-    page.eval("document.documentElement.classList.add('desktop', 'mac')")
-    region = "getComputedStyle($('head')).webkitAppRegion"
-    assert page.eval(region) == "drag"
-    page.eval("void openSettings('defaults')")
-    page.wait_for("dialog.open")
-    assert page.eval(region) == "no-drag"
-    assert page.eval("getComputedStyle(document.querySelector('.drag')).webkitAppRegion") == "no-drag"
-    page.eval("document.querySelector('.settings-close').click()")
-    page.wait_for("!dialog.open")
-    assert page.eval(region) == "drag"
-    page.eval("popMenu($('more'), [['Rename', () => {}]])")
-    assert page.eval(region) == "no-drag"
-    page.eval("closeMenus()")
-    assert page.eval(region) == "drag"
-
-
 def test_a_working_conversation_is_seen_in_a_folded_project_and_its_dot_never_covers_a_title(page):
     now = 1764400000
     page.eval(f"""(() => {{

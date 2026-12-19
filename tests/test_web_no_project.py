@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import threading
 
-import pytest
 
 import test_web_e2e as e2e
 from fakes import FakeResponses, call, say
@@ -79,33 +78,6 @@ def test_no_project_browser_turn_navigation_and_restore(tmp_path, chrome_page, i
         httpd.shutdown()
         httpd.server_close()
         api.close()
-
-
-@pytest.mark.parametrize("saved", [None, "project"])
-def test_desktop_restores_selection_or_starts_with_no_project(tmp_path, chrome_page, saved):
-    httpd, hub = server.make_server(tmp_path, 0)
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    try:
-        folder = str(tmp_path) if saved else None
-        chrome_page.call("Page.addScriptToEvaluateOnNewDocument", {
-            "source": "window.freehandDesktop = {rememberFolder() {}, "
-                      f"lastFolder: async () => {json.dumps(folder)}}};",
-        })
-        chrome_page.navigate(server.address(httpd, hub))
-        chrome_page.wait_for("Boolean(view.overview)")
-        assert chrome_page.eval("view.cwd") == folder
-        assert chrome_page.eval("document.getElementById('conversations-heading').textContent") == "Conversations"
-        assert chrome_page.eval("document.querySelectorAll('#conversations .proj').length") == 0
-        chrome_page.eval("document.getElementById('new-conversation').click()")
-        chrome_page.wait_for("view.cwd === null")
-        chrome_page.eval("window.beforeReload = true")
-        chrome_page.call("Page.reload")
-        chrome_page.wait_for("!window.beforeReload && typeof view !== 'undefined' && Boolean(view.overview)")
-        assert chrome_page.eval("view.cwd") is None
-        assert not chrome_page.exceptions
-    finally:
-        httpd.shutdown()
-        httpd.server_close()
 
 
 def test_conversations_pagination_pins_archives_search_and_keyboard(tmp_path, chrome_page):

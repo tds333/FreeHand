@@ -119,21 +119,6 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 #app.drawer { grid-template-columns: 264px minmax(0, 1fr) minmax(380px, 42%); }
 #side { background: var(--side); border-right: 1px solid var(--hair); padding: 16px 12px 12px; display: flex;
         flex-direction: column; gap: 8px; min-height: 0; }
-.drag { display: none; }
-/* in the desktop app on macOS there is no title bar: the window's buttons sit over the sidebar, and the top edges
-   of the page are what the window is dragged by */
-.desktop.mac #side { padding-top: 46px; }
-.desktop.mac .drag { display: block; position: absolute; top: 0; left: 0; width: 264px; height: 40px;
-                     -webkit-app-region: drag; }
-.desktop.mac #head, .desktop.mac #drawer > header { -webkit-app-region: drag; }
-.desktop.mac #head button, .desktop.mac #head h1, .desktop.mac #drawer > header button {
-  -webkit-app-region: no-drag; }
-/* what opens over the page is clicked, not dragged by. The window's drag regions are worked out from the page
-   under a dialog or a menu, and win over it: Settings' close button, over the header in a window 800 points tall,
-   moved the window instead of closing. While one is open, the edges are not drag regions at all. */
-.desktop.mac dialog, .desktop.mac .pop, .desktop.mac #toasts, .desktop.mac #scrim { -webkit-app-region: no-drag; }
-.desktop.mac:has(dialog[open]) :is(#head, #drawer > header, .drag),
-.desktop.mac:has(body > .pop) :is(#head, #drawer > header, .drag) { -webkit-app-region: no-drag; }
 .brand { display: flex; align-items: center; justify-content: space-between; padding: 2px 0 12px 8px; }
 .brand-tools { display: flex; gap: 2px; }
 .logo { display: block; line-height: 0; }
@@ -290,7 +275,7 @@ main { position: relative; display: flex; flex-direction: column; min-width: 0; 
 #latest { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 10px);
           box-shadow: var(--shadow); z-index: 2; }
 
-/* ---- find in the conversation (the desktop app's ⌘F: Electron has none of its own) ---- */
+/* ---- find in the conversation ---- */
 #findbar { position: absolute; top: 52px; right: 16px; z-index: 5; display: flex; align-items: center; gap: 4px;
            padding: 4px 6px; background: var(--raised); border: 1px solid var(--hair);
            border-radius: 10px; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
@@ -844,7 +829,6 @@ dialog.rewind-dialog { width: min(580px, calc(100vw - 32px)); padding: 22px 24px
 #app.noside.drawer { grid-template-columns: minmax(0, 1fr) minmax(380px, 42%); }
 #app.noside #side { display: none; }
 #app.noside #menu { display: inline-flex; }
-.desktop.mac #app.noside #head { padding-left: 84px; }   /* clear of the window's buttons */
 #scrim { display: none; position: fixed; inset: 0; z-index: 11; background: rgba(10, 10, 14, .4); }
 /* the sidebar over the page, on a phone and beside the drawer below */
 @media (max-width: 1320px) and (min-width: 761px) {
@@ -856,7 +840,6 @@ dialog.rewind-dialog { width: min(580px, calc(100vw - 32px)); padding: 22px 24px
   #app.drawer.nav #side { transform: none; box-shadow: var(--shadow); }
   #app.drawer.nav #scrim { display: block; }
   #app.drawer #menu { display: inline-flex; }
-  .desktop.mac #app.drawer #head { padding-left: 84px; }
 }
 @media (max-width: 760px) {
   #app, #app.drawer, #app.noside, #app.noside.drawer { grid-template-columns: minmax(0, 1fr); }
@@ -867,7 +850,6 @@ dialog.rewind-dialog { width: min(580px, calc(100vw - 32px)); padding: 22px 24px
   #drawer { position: fixed; inset: 0 0 0 auto; width: min(640px, 100vw); z-index: 12; box-shadow: var(--shadow); }
   #menu { display: inline-flex; }
   #head, #log, #dock { padding-left: 14px; padding-right: 14px; }
-  .desktop.mac #head { padding-left: 84px; }          /* clear of the window's buttons */
   #hint span:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

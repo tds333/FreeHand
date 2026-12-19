@@ -15,7 +15,6 @@
   let recordingKey = false;
   const syncKeys = () => {
     const keys = { ...defaultKeys, ...recall("freehand.keybindings", {}) };
-    desktop?.setShortcuts?.(keys).catch(() => toast("Native shortcut settings could not be updated."));
     const hint = $("new").querySelector("kbd");
     if (hint) hint.textContent = keys.new.replace("Mod+", MOD);
   };
@@ -216,7 +215,7 @@
   }
   async function saveAs(path, sid) {
     const name = path.split("/").pop();
-    const destination = desktop?.saveAs ? await desktop.saveAs(name) : await askText("Save a copy",
+    const destination = await askText("Save a copy",
       "Absolute destination path, including the new name. Existing files are never overwritten.");
     if (destination) { await post("save-as", { path, destination }, sid); toast("Copy saved"); }
   }
@@ -2637,16 +2636,6 @@
         const link = el("a"); link.href = URL.createObjectURL(blob); link.download = "freehand-draft.json";
         link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
       })));
-      if (desktop?.restartService) help.push(card(tr("Restart the service", "重启服务"), tr("Running turns stop a "
-        + "restart. Terminals close; conversations and drafts are kept.", "运行中的任务会阻止重启。终端会关闭，会话与草稿"
-        + "会保留。"), button(tr("Restart service…", "重启服务…"), async () => {
-        if (await danger("Restart local service?", "Running agent tasks block restart. Local terminals will be "
-          + "closed. Conversations and saved drafts are kept.", "Restart")) {
-          keepDraft(); saveDrafts(); await window.freehandStorage.flush(); await desktop.restartService();
-        }
-      })));
-      if (desktop?.checkUpdates) help.push(card(tr("Updates", "更新"), "", button(tr("Check for updates", "检查更新"),
-        async () => { const result = await desktop.checkUpdates(); toast(result.message); })));
       const config = card(tr("Configuration", "配置"), data.config_ok ? "" : data.config_error,
         value(data.config_ok ? tr("Valid", "有效") : tr("Invalid", "无效")));
       if (!data.config_ok) config.append(button(tr("Back up and reset…", "备份并重置…"), async () => {

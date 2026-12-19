@@ -107,7 +107,6 @@ dialog.stacked { z-index: 2; }
   #app.nav #scrim { display: block; }
   #menu { display: inline-flex; }
   .resize-side { display: none; }
-  .desktop.mac #head { padding-left: 84px; }
 }
 
 /* A document is the panel, not a card nested below a path and a second toolbar. */

@@ -299,8 +299,7 @@ def test_native_failures_and_linux_fallback(client, launches, monkeypatch):
     assert client.request(at, {"path": file.name, "action": "open"})[0] == 409
 
 
-@pytest.mark.parametrize("desktop", [False, True])
-def test_file_links_in_saved_and_streaming_replies(chrome_page, tmp_path, launches, desktop):
+def test_file_links_in_saved_and_streaming_replies(chrome_page, tmp_path, launches):
     httpd, hub = server.make_server(tmp_path, 0)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
@@ -310,11 +309,6 @@ def test_file_links_in_saved_and_streaming_replies(chrome_page, tmp_path, launch
         c.agent.journal("user", text="Review this document")
         c.agent.journal("assistant", text=raw)
         c.mine()  # Fixture setup is not an external edit that should redraw the page during a click.
-        if desktop:
-            chrome_page.call("Page.addScriptToEvaluateOnNewDocument", {"source": """
-                window.freehandDesktop = {platform: 'darwin', lastFolder: async () => null,
-                  rememberFolder: () => {}, onCommand: () => {}, attention: () => {}};
-            """})
         chrome_page.navigate(server.address(httpd, hub))
         chrome_page.wait_for("Boolean(view.overview)")
         chrome_page.eval(f"openSession({c.dir.name!r})")

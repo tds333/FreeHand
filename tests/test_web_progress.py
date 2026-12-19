@@ -114,20 +114,3 @@ def test_old_service_explains_restart_instead_of_showing_an_unsupported_switch(p
     assert "freehand web" in page.eval("document.querySelector('.progress-setting').textContent")
 
 
-def test_desktop_restart_is_explicit_and_failure_stays_visible_above_settings(page):
-    older_service(page)
-    page.eval("window.progressRestarts = 0; window.freehandDesktop = {restartService: async () => { "
-              "progressRestarts++; throw new Error('test restart failed'); }}; void openSettings('defaults')")
-    page.wait_for("Boolean(document.querySelector('.progress-setting button'))")
-    ui.click(page, ".progress-setting button")
-    page.wait_for("Boolean(document.querySelector('dialog.stacked'))")
-    assert "Local terminals will be closed" in page.eval("document.querySelector('dialog.stacked').textContent")
-    ui.key(page, "Escape")
-    assert page.eval("progressRestarts") == 0
-    ui.click(page, ".progress-setting button")
-    page.wait_for("Boolean(document.querySelector('dialog.stacked'))")
-    ui.click(page, "dialog.stacked .btn.ink")
-    page.wait_for("progressRestarts === 1 && /test restart failed/i.test(toastHost.textContent)")
-    assert page.eval("toastHost.parentElement === dialog && toastHost.matches(':popover-open')")
-    assert page.eval("progressWrites") == []
-    ui.review_screenshots(page, "old-service-restart-error")

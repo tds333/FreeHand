@@ -133,55 +133,6 @@ def test_a_session_that_finishes_in_the_background_notifies_and_its_notification
         stop(httpd, srv)
 
 
-# The desktop app: an unsigned build's page has its permission denied (macOS refuses the app), so the page leaves
-# notifications to the app's own process, which shows its own card (desktop/notice.js).
-DESKTOP_NOTIFY = """window.__notes = []; window.__desk = [];
-window.Notification = class { constructor(title, o) { __notes.push(title); } close() {}
-  static get permission() { return "denied"; } static requestPermission() { return "denied"; } };
-window.freehandDesktop = { platform: 'darwin', attention() {}, focus() {},
-  notify: (title, body, id, look) => __desk.push([title, body, id, look]),
-  onCommand: (fn) => { window.__command = fn; } };"""
-
-
-def test_in_the_desktop_app_a_finished_session_notifies_through_the_app(tmp_path, isolated_home, page):
-    def slow(body):
-        time.sleep(2)
-        return [say("done in the background")]
-    srv = FakeResponses([slow])
-    httpd, hub = serve(tmp_path, srv.url, page, before=DESKTOP_NOTIFY)
-    pane = "document.querySelector('#dialog .pane')"
-    try:
-        page.eval("void openSettings('defaults')")
-        page.wait_for(f"Boolean({pane}) && {pane}.textContent.includes('Notifications')")
-        page.eval("document.querySelector('#dialog .switch[aria-label=\"Notify when a reply is ready\"]').click()")
-        deadline = time.time() + 10
-        while session.load_settings().get("notify") != "system" and time.time() < deadline:
-            time.sleep(0.05)
-        assert session.load_settings().get("notify") == "system"     # on, though the page's permission is denied
-        assert "Notifications are blocked" not in page.eval(f"{pane}.textContent")
-        page.eval("document.getElementById('dialog').close()")
-        page.wait_for("view.notify === 'system'")
-
-        c = hub.create(tmp_path)
-        c.send("work on it")
-        page.eval("document.hasFocus = () => false")
-        page.eval("loadOverview()")
-        page.wait_for(f"view.busyIds.has({c.dir.name!r})")
-        while hub.busy():
-            time.sleep(0.1)
-        page.eval("loadOverview()")
-        page.wait_for("__desk.length === 1")
-        assert page.eval("__desk[0].slice(0, 3)") == ["work on it", "The model is done.", c.dir.name]
-        dark = page.eval("getComputedStyle(document.documentElement).colorScheme === 'dark'")
-        assert page.eval("__desk[0][3]") == {"ok": True, "dark": dark, "lang": "en"}    # the card's look
-        assert page.eval("__notes.length") == 0                  # not the page's own, which the app would lose
-        page.eval(f"__command('session', {c.dir.name!r})")       # its notification was clicked
-        page.wait_for(f"view.session === {c.dir.name!r} && document.body.innerText.includes('done in the background')")
-        assert not page.exceptions, page.exceptions
-    finally:
-        stop(httpd, srv)
-
-
 def test_the_drawer_leaves_the_input_in_sight_and_closes_from_beside_it(tmp_path, isolated_home, page):
     srv = FakeResponses([[call("bash", 1, command="echo hi > made.txt")], [say("made it")]])
     httpd, hub = serve(tmp_path, srv.url, page)
@@ -435,17 +386,15 @@ def test_text_files_go_with_a_message_and_other_files_are_refused_or_given_as_pa
     assert sent.endswith("look at this\n\nnotes.py:\n````py\nprint('```')\n````")   # a fence longer than its own
 
 
-def test_older_desktop_bridges_show_file_cards_without_native_previews(tmp_path, isolated_home, page):
+def test_saved_path_attachments_still_render_as_cards(tmp_path, isolated_home, page):
     srv = FakeResponses([])
-    stub = "window.freehandDesktop = { platform: 'linux', pathFor: (f) => '/data/' + f.name };"
-    httpd, hub = serve(tmp_path, srv.url, page, before=stub)
+    httpd, hub = serve(tmp_path, srv.url, page)
     try:
-        page.eval("attach([new File(['%PDF'], 'my paper.pdf', {type: 'application/pdf'})])")
-        assert page.eval("$('input').value") == ''
-        assert page.eval("view.files[0].path") == '/data/my paper.pdf'
-        assert page.eval("document.querySelector('.file-card-name').textContent") == 'my paper.pdf'
-        page.eval("attach([new File(['x = 1'], 'a.py', {type: 'text/x-python'})], true)")     # Shift: paths
-        assert page.eval("$('input').value") == '/data/a.py '
+        page.eval("view.files.push({name:'paper.pdf', size:3, path:'/data/paper.pdf'}); drawThumbs()")
+        assert page.eval("document.querySelector('.file-card-name').textContent") == "paper.pdf"
+        assert page.eval("document.querySelector('.file-card').title") == "/data/paper.pdf"
+        page.eval("document.querySelector('.file-card-remove').click()")
+        assert page.eval("view.files.length === 0 && $('thumbs').hidden")
     finally:
         stop(httpd, srv)
 
