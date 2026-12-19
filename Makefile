@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := help
 SRC_DIR = ./src
 PY_VERSIONS = 3.11 3.12 3.13 3.14 3.15 3.15t
+TEST_SHARDS ?= 3
 export UV_MANAGED_PYTHON ?= 1
 
 ##@ Build
@@ -43,10 +44,15 @@ test-all: ## Run all tests in current Python
 	uv run pytest -q
 
 .PHONY: test-versions
-test-versions: ## Run non-browser tests on all supported Python versions
+test-versions: ## Run non-browser tests on all supported Python versions in parallel
+	@pids=""; status=0; \
 	for py_v in $(PY_VERSIONS); do \
-		uv run --isolated -p $$py_v --with-editable . --extra dev pytest -q --suite=core; \
-	done
+		( uv run --isolated -p $$py_v python .github/scripts/ci.py parallel --shards $(TEST_SHARDS) -- \
+			uv run --isolated -p $$py_v --with-editable . --extra dev pytest -q --suite=core ) & \
+		pids="$$pids $$!"; \
+	done; \
+	for pid in $$pids; do wait $$pid || status=1; done; \
+	exit $$status
 
 ##@ Utility
 .PHONY: clean
