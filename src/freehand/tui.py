@@ -1553,7 +1553,9 @@ def select(title: str, rows: list[tuple[str, str]], *, style: Any, subtitle: str
 
     def shown() -> list[int]:
         q = state["filter"].lower()
-        found = [i for i, (label, detail) in enumerate(rows) if q in label.lower() or q in detail.lower()]
+        by_label = [i for i, (label, _) in enumerate(rows) if q in label.lower()]
+        by_detail = [i for i, (label, detail) in enumerate(rows) if q in detail.lower() and q not in label.lower()]
+        found = by_label + by_detail
         return found + [extra] if offered() else found
 
     def body() -> Fragments:
@@ -1610,7 +1612,7 @@ def select(title: str, rows: list[tuple[str, str]], *, style: Any, subtitle: str
             if ch.isprintable():
                 state["filter"] += ch
                 idx = shown()
-                if idx and state["at"] not in idx:
+                if idx:
                     state["at"] = idx[0]
 
     app = _modal([Window(FormattedTextControl(body), dont_extend_height=True)], kb, style=style, input=input,

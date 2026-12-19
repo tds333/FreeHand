@@ -30,6 +30,9 @@ def test_select_moves_with_arrows_filters_by_typing_and_cancels():
     assert pick("thr\r", rows) == 2
     assert pick("\x1b", rows) is None
     assert pick("\r", rows, initial=2) == 2
+    # A label match wins over an earlier row whose detail matches: "deepseek" picks the DeepSeek service.
+    services = [("OpenCode Go", "deepseek-v4.1-flash"), ("DeepSeek", "deepseek-v4-pro")]
+    assert pick("deepseek\r", services) == 1
 
 
 def test_pasted_text_and_images_become_placeholders_that_expand_when_sent(tmp_path):
