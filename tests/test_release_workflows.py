@@ -43,6 +43,7 @@ def test_shared_checks_cover_supported_platforms_browser_runtime_install_and_dep
     assert "--shard=${{ matrix.shard }}/3" in browser
     assert "--python 3.11" in job(source, "runtime-python311")
     assert 'sh install.sh' in job(source, "install-script")
+    assert "sh packaging/bundle-cli.sh" in job(source, "cli-bundle")
     assert "continue-on-error" not in source
 
 
@@ -89,3 +90,16 @@ def test_desktop_app_and_release_pipeline_are_gone():
     ci = (WORKFLOWS / "ci.yml").read_text()
     assert "desktop-dependencies" not in ci and "npm " not in ci
     assert "desktop-release" not in "".join(p.read_text() for p in WORKFLOWS.glob("*.yml"))
+
+
+def test_cli_bundle_job_runs_the_packaging_script_and_joins_the_result_gate():
+    source = (WORKFLOWS / "ci.yml").read_text()
+    bundle = job(source, "cli-bundle")
+    assert "needs: [scope, quality]" in bundle
+    assert "if: needs.scope.outputs.full == 'true'" in bundle
+    assert "sh packaging/bundle-cli.sh" in bundle
+    result = job(source, "result")
+    assert "cli-bundle" in re.search(r"needs: \[([^]]+)\]", result).group(1)
+    script = (ROOT / "packaging" / "bundle-cli.sh").read_text()
+    assert "packaging/bundle_entry.py" in script
+    assert "dist/freehand/freehand --version" in script

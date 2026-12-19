@@ -457,7 +457,7 @@ class PersistentClient:
                 return
             except (OSError, McpError, ValueError):
                 _unlink_socket(self.sock, sock_id)
-        # The desktop app's bundled CLI is a frozen binary that takes Freehand's arguments, not Python's -m.
+        # The bundled CLI is a frozen binary that takes Freehand's arguments, not Python's -m.
         command = ([sys.executable, "mcp", "_daemon", self.name] if getattr(sys, "frozen", False)
                    else pylaunch.module_command("freehand", "mcp", "_daemon", self.name))
         subprocess.Popen(command, env=pylaunch.child_env(),

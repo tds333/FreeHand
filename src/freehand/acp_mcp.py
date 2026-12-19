@@ -184,7 +184,7 @@ class Slot:
                 self.active = True
                 if self.proc is None:
                     self.replies = queue.Queue(maxsize=1)
-                    # a frozen desktop CLI has no -m: its entry point (desktop/bundle_entry.py) runs the worker
+                    # a frozen CLI has no -m: its entry point (packaging/bundle_entry.py) runs the worker
                     command = ([sys.executable, "__acp_mcp__"] if getattr(sys, "frozen", False)
                                else pylaunch.module_command("freehand.acp_mcp"))
                     self.proc = subprocess.Popen(command, env=pylaunch.child_env(),

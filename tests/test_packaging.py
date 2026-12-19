@@ -36,9 +36,9 @@ DEBIAN_CA = "/etc/ssl/certs/ca-certificates.crt"
     ("linux", set(), False, {}, None),
     ("win32", {"/etc/ssl/cert.pem"}, False, {}, None),
 ])
-def test_desktop_cli_ca_bundle(monkeypatch, platform, present, defaults_exist, overrides, expected_file):
+def test_bundled_cli_ca_bundle(monkeypatch, platform, present, defaults_exist, overrides, expected_file):
     import ssl
-    entry = Path(__file__).resolve().parents[1] / "desktop" / "bundle_entry.py"
+    entry = Path(__file__).resolve().parents[1] / "packaging" / "bundle_entry.py"
     isfile = os.path.isfile
     known = {"/etc/ssl/cert.pem", DEBIAN_CA}
     monkeypatch.setattr(os.path, "isfile", lambda p: p in present if p in known else isfile(p))
@@ -63,12 +63,12 @@ def test_desktop_cli_ca_bundle(monkeypatch, platform, present, defaults_exist, o
 
 @pytest.fixture
 def frozen_cli(tmp_path, monkeypatch):
-    """Stand in for the desktop app's bundled CLI: sys.frozen set and sys.executable an executable that takes
-    Freehand's arguments through desktop/bundle_entry.py, as the PyInstaller binary does. Returns this Python, for the
+    """Stand in for the bundled CLI: sys.frozen set and sys.executable an executable that takes Freehand's
+    arguments through packaging/bundle_entry.py, as the PyInstaller binary does. Returns this Python, for the
     MCP servers themselves."""
     if os.name != "posix":
         pytest.skip("POSIX launcher")
-    entry = Path(__file__).resolve().parents[1] / "desktop" / "bundle_entry.py"
+    entry = Path(__file__).resolve().parents[1] / "packaging" / "bundle_entry.py"
     launcher = tmp_path / "freehand-bundle"
     launcher.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(entry))} \"$@\"\n")
     launcher.chmod(0o755)
