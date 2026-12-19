@@ -2741,8 +2741,20 @@ class Interactive:
                 return
             model = model.strip()
         where = short_path(auth.Store().path)
-        key = self.secret(f"{label} API key", f"Paste or type it; it is not shown. It is saved in {where}, which "
-                                              "only your account can read.")
+        key = None
+        shared = session.shared_key(service)
+        if shared:
+            other_label, other_env, existing = shared
+            pick = self.select(f"Use the {other_label} key for {label}?", [
+                ("Yes", f"copy the key from {other_env}; it is not shown"),
+                ("No", f"enter a different {label} key")], filterable=False)
+            if pick is None:
+                return
+            if pick == 0:
+                key = existing
+        if not key:
+            key = self.secret(f"{label} API key", f"Paste or type it; it is not shown. It is saved in {where}, which "
+                                                  "only your account can read.")
         if not key:
             self.say("No key given; nothing was saved.", "dim")
             return

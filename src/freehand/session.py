@@ -64,7 +64,7 @@ SERVICES: dict[str, dict[str, Any]] = {
                 "api_base": "https://api.aimlapi.com/v1", "model": "anthropic/claude-opus-5.5"},
     "opencode-go": {"label": "OpenCode Go", "provider": providers.CHAT, "api_key_env": "OPENCODE_API_KEY",
                     "api_base": "https://opencode.ai/inference/go/openai/v1", "model": "deepseek-v4.1-flash"},
-    "opencode-zen": {"label": "OpenCode Zen", "provider": providers.CHAT, "api_key_env": "OPENCODE_API_KEY",
+    "opencode-zen": {"label": "OpenCode Zen", "provider": providers.CHAT, "api_key_env": "OPENCODE_ZEN_API_KEY",
                      "api_base": "https://opencode.ai/zen/v1", "model": "claude-sonnet-5-5"},
     "gemini": {"label": "Google Gemini", "provider": providers.CHAT, "api_key_env": "GEMINI_API_KEY",
                "api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
@@ -119,6 +119,21 @@ SERVICES: dict[str, dict[str, Any]] = {
                       "api_base": "https://aiplatform.googleapis.com/v1/projects/{project}/locations/global",
                       "model": "claude-opus-5-5"},
 }
+# A service whose key can be copied from another service's key: {service: the service it may copy from}.
+SHARED_KEYS = {"opencode-zen": "opencode-go"}
+
+
+def shared_key(service: str) -> tuple[str, str, str] | None:
+    """(other label, other variable, key) when *service* may reuse another service's key; None when there is none."""
+    other = SHARED_KEYS.get(service)
+    spec = SERVICES.get(other or "")
+    if not spec:
+        return None
+    env = str(spec.get("api_key_env") or "")
+    key = str(auth.Store().api_keys().get(env) or os.environ.get(env) or "")
+    return (str(spec["label"]), env, key) if key else None
+
+
 # What a preset's address leaves open ("{region}"), filled in at sign-in: the pattern a value must match, so that no
 # value can move the address to another host, and how one is described.
 PLACES = {"region": (re.compile(r"[a-z]{2}(?:-[a-z]+)+-\d{1,2}"), "a region name like us-east-1"),

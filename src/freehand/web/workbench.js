@@ -1329,8 +1329,9 @@
       const state = (p) => p.credential?.ready ? ["ok", tr("Ready", "可以使用")]
         : signs(p) || p.config.auth === "google" ? ["warn", tr("Needs you to sign in", "需要登录")]
           : ["warn", tr("Needs an API key", "需要 API 密钥")];
-      const save = async (p, change, key = null) => {
-        await post("connection", { id: p.id, name: p.name, config: { ...p.config, ...change }, key });
+      const save = async (p, change, key = null, copyFrom = null) => {
+        await post("connection", { id: p.id, name: p.name, config: { ...p.config, ...change }, key,
+          copy_key_from: copyFrom });
         await loadOverview();
         if (!view.session) { view.models = null; drawModel(); }
         data = await request("connections");
@@ -1459,8 +1460,19 @@
             const change = button(tr("Replace", "更换"), () => { modelsView.replacing = true; draw(); });
             return sub(tr("API key", "API 密钥"), where, change);
           }
-          const r = sub(tr("API key", "API 密钥"), where || tr("Paste the key from your account with this service.",
-            "粘贴你在这个服务上的账户密钥。"), box, keep);
+          const copy = data.presets.find((x) => x.key_copy && x.key_copy.present
+            && x.config.api_key_env === p.config.api_key_env)?.key_copy;
+          const controls = [box, keep];
+          if (!where && copy) {
+            controls.push(button(tr(`Use the ${copy.name} key`, `使用 ${copy.name} 密钥`), async () => {
+              await save(p, {}, null, copy.service);
+              toast(tr("Key copied", "密钥已复制"));
+            }));
+          }
+          const hint = where || (copy
+            ? tr(`Copy the key from ${copy.variable}, or paste another.`, `复制 ${copy.variable} 中的密钥，或粘贴其他密钥。`)
+            : tr("Paste the key from your account with this service.", "粘贴你在这个服务上的账户密钥。"));
+          const r = sub(tr("API key", "API 密钥"), hint, ...controls);
           r.classList.add("key-entry");
           box.addEventListener("keydown", (event) => { if (event.key === "Enter") keep.click(); });
           if (!where) setTimeout(() => box.isConnected && box.focus());
@@ -1784,12 +1796,23 @@
         const key = textBox("", "password", tr("Paste your API key", "粘贴 API 密钥"));
         key.autocomplete = "new-password";
         key.setAttribute("aria-label", "API key");
+        let copyFrom = null;
         if (config.auth === "api_key") {
           const known = data.items.find((p) => p.config.api_key_env && p.config.api_key_env === config.api_key_env
             && p.credential?.ready);
-          rows.push(card(tr("API key", "API 密钥"), known ? tr("Already on this computer; leave empty to use it.",
-            "本机已有这个服务的密钥，留空即可使用。") : tr(`From your ${name || "service"} account.`,
-            `在你的 ${name || "服务"} 账户中获取。`), key));
+          const copy = !known && preset.key_copy && preset.key_copy.present ? preset.key_copy : null;
+          const controls = [key];
+          if (copy) {
+            const use = button(tr(`Use the ${copy.name} key`, `使用 ${copy.name} 密钥`), () => {
+              copyFrom = copy.service; key.value = ""; key.disabled = true; use.classList.add("on");
+            });
+            controls.push(use);
+          }
+          const hint = known ? tr("Already on this computer; leave empty to use it.", "本机已有这个服务的密钥，留空即可使用。")
+            : copy ? tr(`Copy the key from ${copy.variable}, or paste your ${name || "service"} key.`,
+              `复制 ${copy.variable} 中的密钥，或粘贴你的 ${name || "服务"} 密钥。`)
+            : tr(`From your ${name || "service"} account.`, `在你的 ${name || "服务"} 账户中获取。`);
+          rows.push(card(tr("API key", "API 密钥"), hint, ...controls));
         }
         // Vertex AI: no key; requests are signed with the Google Cloud sign-in Google's own tools keep
         if (config.auth === "google") rows.push(card(tr("Google Cloud sign-in", "Google Cloud 登录"),
@@ -1830,8 +1853,10 @@
           const later = asDefault && !config.model && ["ollama", "lmstudio", "custom"].includes(preset.id);
           const result = await post("connection", unfinished
             ? { id: unfinished.id, name: unfinished.name, config: { ...unfinished.config, ...config },
-              key: key.value.trim() || null, default: asDefault && !later }
-            : { name: unique(named.value.trim() || name || "Custom"), config, key: key.value.trim() || null,
+              key: copyFrom ? null : key.value.trim() || null, copy_key_from: copyFrom,
+              default: asDefault && !later }
+            : { name: unique(named.value.trim() || name || "Custom"), config,
+              key: copyFrom ? null : key.value.trim() || null, copy_key_from: copyFrom,
               default: asDefault && !later });
           if (later) modelsView.pendingDefault = result?.id;
           await loadOverview();

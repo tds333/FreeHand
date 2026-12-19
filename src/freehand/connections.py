@@ -126,10 +126,18 @@ def service_preset(name: str, spec: dict) -> dict:
         pass
     places = {place: {"value": value, "pattern": session.PLACES[place][0].pattern, "what": session.PLACES[place][1]}
               for place, value in session.service_places(name).items()}
-    return {"id": name, "name": spec["label"], "config": {**config, "auth": spec.get("auth", "api_key")},
-            **({"places": places, "address": spec["api_base"]} if places else {}),
-            **({"deployment": True} if spec.get("deployment") else {}),
-            **({"signin": auth.google_problem() or ""} if spec.get("auth") == "google" else {})}
+    result = {"id": name, "name": spec["label"], "config": {**config, "auth": spec.get("auth", "api_key")},
+              **({"places": places, "address": spec["api_base"]} if places else {}),
+              **({"deployment": True} if spec.get("deployment") else {}),
+              **({"signin": auth.google_problem() or ""} if spec.get("auth") == "google" else {})}
+    related = session.SHARED_KEYS.get(name)
+    if related:
+        other = session.SERVICES.get(related) or {}
+        env = str(other.get("api_key_env") or "")
+        present = bool(env and (auth.Store().api_keys().get(env) or os.environ.get(env)))
+        result["key_copy"] = {"service": related, "name": other.get("label") or related,
+                              "variable": env, "present": present}
+    return result
 
 
 def overview() -> dict:
@@ -242,6 +250,10 @@ def mutate(request: dict) -> dict:
         require(not (key or request.get("remove_key")) or config["provider"] != providers.COPILOT,
                 "Use GitHub Copilot sign-in instead of saving an API key.")
         require(not (key and request.get("remove_key")), "Choose either replacing or removing the key.")
+        copy_from = request.get("copy_key_from")
+        require(copy_from is None or isinstance(copy_from, str), "copy_key_from must be a service name.")
+        require(copy_from is None or not (key or request.get("remove_key")),
+                "Choose either copying or replacing the key.")
     models = clean_models(request.get("models")) if operation == "models" else None
     if operation == "models":
         require(cid is not None, "Choose a connection.")
@@ -263,6 +275,16 @@ def mutate(request: dict) -> dict:
                     and config["provider"] != providers.COPILOT and config.get("auth") != "google"):
                 config["api_key_env"] = f"FREEHAND_CONNECTION_{cid.upper()}_API_KEY"
             previous = profiles.get(cid)
+            if copy_from is not None:
+                target = next((n for n, other in session.SHARED_KEYS.items()
+                               if other == copy_from
+                               and session.SERVICES[n].get("api_key_env") == config.get("api_key_env")), None)
+                require(target is not None, "That key cannot be copied to this connection.")
+                source = session.SERVICES[copy_from]
+                source_env = str(source.get("api_key_env") or "")
+                copied = auth.Store().api_keys().get(source_env) or os.environ.get(source_env) or ""
+                require(bool(copied), f"No {source.get('label') or copy_from} key is saved to copy.")
+                key = copied
             check_required = (previous is None or identity(previous["config"]) != identity(config)
                               or bool(key) or request.get("remove_key", False))
             if key or request.get("remove_key"):

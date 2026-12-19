@@ -46,8 +46,9 @@ list back at any time.
 
 OpenCode Go uses `https://opencode.ai/inference/go/openai/v1` and OpenCode Zen uses
 `https://opencode.ai/zen/v1`; `freehand models --sync` refreshes their model metadata.
-Both read the same `OPENCODE_API_KEY` key, and each is kept as its own connection so a session uses whichever
-one you choose. Subscription usage limits stay in OpenCode Console.
+Go uses `OPENCODE_API_KEY` and Zen uses `OPENCODE_ZEN_API_KEY`, and each is kept as its own connection so a
+session uses whichever one you choose; signing in to Zen offers to copy an existing Go key instead of asking for
+it again. Subscription usage limits stay in OpenCode Console.
 
 Claude subscriptions cannot be used; Claude models need an API key.
 

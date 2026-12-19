@@ -29,7 +29,7 @@ KEY_SERVICES = {
     "openrouter": ("OpenRouter", providers.CHAT, "OPENROUTER_API_KEY"),
     "aimlapi": ("AI/ML API", providers.CHAT, "AIMLAPI_API_KEY"),
     "opencode-go": ("OpenCode Go", providers.CHAT, "OPENCODE_API_KEY"),
-    "opencode-zen": ("OpenCode Zen", providers.CHAT, "OPENCODE_API_KEY"),
+    "opencode-zen": ("OpenCode Zen", providers.CHAT, "OPENCODE_ZEN_API_KEY"),
     "gemini": ("Google Gemini", providers.CHAT, "GEMINI_API_KEY"),
     "deepseek": ("DeepSeek", providers.CHAT, "DEEPSEEK_API_KEY"),
     "kimi": ("Moonshot Kimi", providers.CHAT, "MOONSHOT_API_KEY"),
@@ -192,7 +192,18 @@ def login_key(args: argparse.Namespace, label: str, provider: str | None, name: 
         print()
         return 1
     try:
-        key = read_secret(f"{label} API key (not shown): ")
+        key = ""
+        shared = session.shared_key(args.service or "")
+        if shared:
+            other_label, other_env, existing = shared
+            if sys.stdin.isatty():
+                use = read_line(f"Use the {other_label} key ({other_env}) for {label}?", "yes")
+                if use.strip().lower() in ("", "y", "yes"):
+                    key = existing
+            else:
+                key = sys.stdin.readline().strip() or existing
+        if not key:
+            key = read_secret(f"{label} API key (not shown): ")
     except (EOFError, KeyboardInterrupt):
         print()
         return 1
