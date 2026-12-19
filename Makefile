@@ -45,7 +45,7 @@ test-all: ## Run all tests in current Python
 .PHONY: test-versions
 test-versions: ## Run non-browser tests on all supported Python versions
 	for py_v in $(PY_VERSIONS); do \
-		uv run --isolated -p $$py_v pytest -q --suite=core; \
+		uv run --isolated -p $$py_v --with-editable . --extra dev pytest -q --suite=core; \
 	done
 
 ##@ Utility
