@@ -8,6 +8,14 @@ export UV_MANAGED_PYTHON ?= 1
 build: ## Build wheel and source distribution
 	uv build
 
+.PHONY: bundle-cli
+bundle-cli: ## Build the standalone CLI directory (dist/freehand/freehand)
+	sh packaging/bundle-cli.sh
+
+.PHONY: bundle-cli-onefile
+bundle-cli-onefile: ## Build a single-file standalone CLI executable (dist/onefile/freehand)
+	sh packaging/bundle-cli.sh onefile
+
 ##@ Quality
 .PHONY: lint
 lint: ## Run code checks

@@ -116,6 +116,19 @@ def test_the_bundled_cli_tells_the_model_a_command_that_reaches_its_mcp_servers(
     assert done.returncode == 0 and done.stdout.startswith("hi | "), done.stderr
 
 
+def test_makefile_builds_onedir_and_onefile_cli_bundles():
+    root = Path(__file__).resolve().parents[1]
+    makefile = (root / "Makefile").read_text()
+    assert "bundle-cli: ##" in makefile
+    assert "\tsh packaging/bundle-cli.sh\n" in makefile
+    assert "bundle-cli-onefile: ##" in makefile
+    assert "\tsh packaging/bundle-cli.sh onefile\n" in makefile
+    script = (root / "packaging" / "bundle-cli.sh").read_text()
+    assert 'flags="--onedir"' in script and 'dist="dist"' in script
+    assert 'target="dist/freehand/freehand"' in script
+    assert 'flags="--onefile"' in script and 'target="dist/onefile/freehand"' in script
+
+
 def test_update_uses_the_installer(tmp_path):
     pkg = tmp_path / "lib" / "python3.12" / "site-packages" / "freehand" / "__init__.py"
     pkg.parent.mkdir(parents=True)

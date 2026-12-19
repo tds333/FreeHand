@@ -89,8 +89,8 @@ freehand web              # the same sessions in a browser window
 Every command, key, slash command and setting is in [docs/usage.md](docs/usage.md) and
 [docs/config.md](docs/config.md).
 
-To build a standalone `freehand` binary with PyInstaller, run `sh packaging/bundle-cli.sh`; it writes
-`dist/freehand/freehand`.
+To build a standalone `freehand` binary with PyInstaller, run `make bundle-cli` (`sh packaging/bundle-cli.sh`);
+it writes `dist/freehand/freehand`. `make bundle-cli-onefile` writes a single executable at `dist/onefile/freehand`.
 
 ## The idea
 

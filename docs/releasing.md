@@ -28,7 +28,8 @@ are a separate, optional nightly workflow and are not release gates.
 
 - CLI and web: macOS and Linux, including Linux under WSL2. Native Windows: **coming soon**.
 - The standalone PyInstaller CLI can be built locally or by the `cli-bundle` CI job with `sh packaging/bundle-cli.sh`;
-  it writes `dist/freehand/freehand`. It is not published by the release workflow.
+  it writes `dist/freehand/freehand`. `make bundle-cli-onefile` builds a single-file executable at
+  `dist/onefile/freehand`. Neither is published by the release workflow.
 
 ## Before publishing
 
