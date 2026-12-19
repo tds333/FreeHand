@@ -1,4 +1,4 @@
-"""`freehand web`: the sessions of this machine in a browser window, and what the desktop app shows.
+"""`freehand web`: the sessions of this machine in a browser window.
 
 A small HTTP server on the loopback interface, standard library only. It serves the page in web/ and a JSON API over
 the same sessions the terminal interface uses (control.py runs them), with one stream of events per session
@@ -917,7 +917,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(413, "PDF is too large.")
             self.reply(200, body, "application/pdf", {"Content-Disposition": "inline",
                        "Content-Security-Policy": "sandbox; frame-ancestors 'self'"})
-        elif parts == ["api", "ping"]:              # desktop heartbeat and build replacement safety
+        elif parts == ["api", "ping"]:              # background-service heartbeat and build replacement safety
             self.json({"build": hub.build, "version": __version__,
                        "busy": hub.busy() or hub.workbench.terminals_running(), "pid": os.getpid()})
         elif parts == ["api", "state"]:

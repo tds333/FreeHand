@@ -1,4 +1,4 @@
-"""The desktop app's background server: reused while it runs, replaced when idle and out of date, ended when idle."""
+"""The background server: reused while it runs, replaced when idle and out of date, ended when idle."""
 from __future__ import annotations
 
 import http.client

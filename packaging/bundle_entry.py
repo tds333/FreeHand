@@ -1,4 +1,4 @@
-"""Entry point for the self-contained CLI shipped in desktop resources."""
+"""Entry point for the self-contained PyInstaller build of the `freehand` CLI."""
 import os
 import ssl
 import sys

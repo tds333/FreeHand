@@ -190,7 +190,8 @@ other way round. The page is its own interface, not the terminal's redrawn.
 See also the [interface controls guide](web-ui.md) for previews, code wrapping and panel shortcuts:
 
 - **Conversations.** Use `+` beside **Conversations** to start without a project, or choose **No project** from
-  **Work in** on the welcome page. `freehand web` starts in the folder you launched it from. No directory is created until you start a session. Each new session gets
+  **Work in** on the welcome page. `freehand web` starts in the folder you launched it from. No directory is
+  created until you start a session. Each new session gets
   `~/.freehand/workspaces/<session-id>/` as its working directory (`$FREEHAND_HOME/workspaces/` with a custom home).
   Its files persist across restarts. These sessions appear directly in **Conversations**, separate from
   **Projects**. The session menu's **Copy working directory** gives you the path. Forks share that directory, just as

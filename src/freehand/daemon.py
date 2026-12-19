@@ -1,4 +1,4 @@
-"""The browser interface's server kept running in the background, for the desktop app.
+"""The browser interface's server kept running in the background.
 
 Quitting the app (or closing its window) leaves the server, and every turn running in it, going; opening the app
 again finds the server through ~/.freehand/web.json and shows the same page. The server ends by itself once nothing

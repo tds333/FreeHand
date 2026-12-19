@@ -251,5 +251,3 @@ def test_image_symlink_with_document_name_uses_server_type(preview, launches):
     key(page, 'Escape')
     assert page.eval("Boolean(document.querySelector('.preview-pdf')) && !document.querySelector('.preview-image')")
     assert not launches and not page.exceptions
-
-

@@ -1333,7 +1333,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-open", action="store_true", help="print the address instead of opening a browser")
     p.add_argument("--background", action="store_true",
                    help="use the server running in the background, or start one that outlives "
-                        "the app, and print its address as one JSON line")
+                        "the command, and print its address as one JSON line")
     p.add_argument("--daemon", action="store_true", help=argparse.SUPPRESS)   # the background server itself
     p.add_argument("--json", action="store_true", help="print the address as one JSON line and open nothing "
                    "(for background use)")

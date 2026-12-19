@@ -6473,8 +6473,8 @@ document.addEventListener("keydown", (event) => {
 });
 
 // ---- find in the conversation -------------------------------------------------------------------------------------
-// The browser's own find does not open folded work: Ctrl+F uses this bar once earlier turns are folded. Matches are marked with the CSS
-// highlight API, so the page itself is not changed, and a match in folded work opens its fold.
+// The browser's own find does not open folded work: Ctrl+F uses this bar once earlier turns are folded. Matches
+// are marked with the CSS highlight API, so the page itself is not changed, and a match in folded work opens its fold.
 const finder = { ranges: [], at: -1 };
 async function findMatches() {
   const q = $("findtext").value.toLowerCase();

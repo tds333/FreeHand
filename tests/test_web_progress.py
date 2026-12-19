@@ -112,5 +112,3 @@ def test_old_service_explains_restart_instead_of_showing_an_unsupported_switch(p
     assert page.eval(f"document.querySelector('{SWITCH}')") is None
     assert page.eval("progressWrites") == []
     assert "freehand web" in page.eval("document.querySelector('.progress-setting').textContent")
-
-
