@@ -152,7 +152,7 @@ def test_shard_numbers_are_one_based():
 
 def test_core_and_browser_jobs_dump_thread_stacks_when_a_test_stalls():
     workflow = (ROOT / '.github/workflows/ci.yml').read_text()
-    for job, next_job in [('core', 'browser'), ('browser', 'runtime-python39')]:
+    for job, next_job in [('core', 'browser'), ('browser', 'runtime-python311')]:
         section = workflow.split(f'\n  {job}:', 1)[1].split(f'\n  {next_job}:', 1)[0]
         assert '-o faulthandler_timeout=120' in section
 

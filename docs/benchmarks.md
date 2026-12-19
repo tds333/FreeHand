@@ -11,7 +11,7 @@ isolated environment without your personal configuration. See [Security](securit
 
 ## Using other evaluation frameworks
 
-The default Responses API path needs Bash and Python 3.9+ with only the standard library. You do not need Harbor or
+The default Responses API path needs Bash and Python 3.11+ with only the standard library. You do not need Harbor or
 the Freehand CLI. Use the same Freehand revision for the runtime and prompt:
 
 | Session path | Contents |

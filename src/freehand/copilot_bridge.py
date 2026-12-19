@@ -1,4 +1,4 @@
-"""One-turn adapter for the official Copilot SDK, isolated from the Python 3.9 agent runtime.
+"""One-turn adapter for the official Copilot SDK, isolated from the Python 3.11 agent runtime.
 
 No tools execute here. Each request imports Freehand's current transcript into a fresh SDK session; the SDK's
 pending tool calls are returned to Freehand, then the disposable session is aborted and deleted.

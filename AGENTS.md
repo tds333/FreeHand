@@ -17,10 +17,10 @@ uv run --no-sync python .github/scripts/ci.py parallel --shards 3 -- uv run --no
 While iterating locally, run `pyflakes` and only the directly affected test file(s); leave the full cross-OS and full
 browser suite to GitHub CI rather than running single-threaded `uv run pytest -q` after every edit.
 
-When changing `src/freehand/runtime/`, verify stdlib-only Python 3.9 imports:
+When changing `src/freehand/runtime/`, verify stdlib-only Python 3.11 imports:
 
 ```bash
-uv run --no-project --python 3.9 python -I -c \
+uv run --no-project --python 3.11 python -I -c \
   "import sys; sys.path.insert(0, 'src/freehand/runtime'); import agent, providers, auth, shellenv, wsclient, calltrace"
 ```
 
@@ -29,10 +29,10 @@ When changing `desktop/`, run `python3 ../.github/scripts/npm_audit.py`, `npm ru
 
 ## Layout
 
-- `src/freehand/runtime/`: the agent loop and providers. Standard library only, and it must import on Python 3.9,
-  because it is copied into benchmark containers. Do not add a dependency or 3.10+ syntax here
+- `src/freehand/runtime/`: the agent loop and providers. Standard library only, and it must import on Python 3.11,
+  because it is copied into task containers. Do not add a dependency or syntax newer than Python 3.11 here
   (`from __future__ import annotations` is what makes the type hints work).
-- `src/freehand/`: the command line and the interactive interface (prompt_toolkit, rich), Python 3.10+.
+- `src/freehand/`: the command line and the interactive interface (prompt_toolkit, rich), Python 3.11+.
 - `src/freehand/control.py`, `server.py`, `web/`: the browser interface (`freehand web`). Standard library and plain
   JavaScript, no build step and no dependency. `desktop/` is an Electron shell around it and holds no agent code.
 - `src/freehand/mcp.py`: the MCP client behind `freehand mcp`. Servers are reached from bash; they are never turned

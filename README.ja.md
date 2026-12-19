@@ -9,7 +9,7 @@
   <a href="https://microsoft.github.io/FreeHand/"><img alt="Project Page" src="https://img.shields.io/badge/project_page-FreeHand-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://arxiv.org/abs/2612.02442"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.02442-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a>
   <a href="https://pypi.org/project/freehand-ai/"><img alt="PyPI" src="https://img.shields.io/pypi/v/freehand-ai?style=for-the-badge&logo=pypi&logoColor=white&labelColor=0B0B0C&color=0E9FD8"></a>
-  <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
+  <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -63,7 +63,7 @@ macOS または Linux の場合：
 curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
 ```
 
-または [PyPI](https://pypi.org/project/freehand-ai/) から直接インストール（Python 3.10+）：
+または [PyPI](https://pypi.org/project/freehand-ai/) から直接インストール（Python 3.11+）：
 
 ```bash
 pip install freehand-ai
@@ -182,7 +182,7 @@ API エンドポイントを使い、条件をそろえて並べて再実行し�
 
 - **Harbor ベースのベンチマーク：** 組み込みの [Harbor アダプター](docs/benchmarks.md#using-harbor)を使用します。
 - **その他の評価フレームワーク：** タスク環境内で [Freehand ランタイム](src/freehand/runtime/)を直接実行します。
-  デフォルトの Responses API を使う場合、Python 3.9 以降とその標準ライブラリだけで動作します。
+  デフォルトの Responses API を使う場合、Python 3.11 以降とその標準ライブラリだけで動作します。
 - **簡単な自動化：** `freehand -p` を使うと、ローカル設定をそのまま使って非対話形式で実行できます。
 
 セットアップと設定については、[ベンチマークの実行](docs/benchmarks.md)を参照してください。

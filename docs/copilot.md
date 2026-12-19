@@ -8,8 +8,8 @@ This integration uses the SDK's single-turn and history-import APIs. They are ex
 
 ## Install and sign in
 
-The optional adapter requires **Python 3.11 or newer**. The normal Freehand runtime remains standard-library-only
-and Python 3.9-compatible; the SDK runs in a separate process.
+The optional adapter requires **Python 3.11 or newer**. The normal Freehand runtime remains standard-library-only;
+the SDK runs in a separate process.
 
 From this checkout:
 

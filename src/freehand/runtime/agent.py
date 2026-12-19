@@ -16,7 +16,7 @@ The call trace (every request as sent, every outcome, every context edit: calltr
 calltrace.trace_dir(root), where the model does not look for the context it removed.
   .state/           meta.json (counters, hashes), transcript.last_good.json, last_error.txt
 
-Standard library only, Python 3.9+: the runtime is copied into task containers that only have a system python3.
+Standard library only, Python 3.11+: the runtime is copied into task containers that only have a system python3.
 """
 from __future__ import annotations
 

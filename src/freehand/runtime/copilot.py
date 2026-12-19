@@ -30,8 +30,7 @@ class CopilotError(Exception):
 
 
 def available() -> bool:
-    return bool(os.environ.get("FREEHAND_COPILOT_PYTHON")) or (
-        sys.version_info >= (3, 11) and importlib.util.find_spec("copilot") is not None)
+    return bool(os.environ.get("FREEHAND_COPILOT_PYTHON")) or importlib.util.find_spec("copilot") is not None
 
 
 def cached_status() -> dict[str, Any]:
